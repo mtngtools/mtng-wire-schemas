@@ -1,0 +1,91 @@
+{
+  "name": "levels-keys-scoped-per-kind",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "intro": {
+          "source": "no-time"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "cuesRef": "protect"
+        },
+        "qa": {
+          "minutes": 10,
+          "source": "fill"
+        }
+      }
+    },
+    "prPhasesPreset": "long-talk",
+    "prTalkPreset": "standard",
+    "prQaPreset": "standard"
+  },
+  "levels": [
+    {
+      "name": "meeting-data",
+      "library": {
+        "hintSets": {
+          "protect": [
+            {
+              "kind": "protectQA"
+            }
+          ]
+        },
+        "phasePresets": {
+          "all": {
+            "standard": {
+              "intro": {
+                "label": "All standard intro"
+              }
+            }
+          },
+          "talk": {
+            "standard": {
+              "label": "Talk standard"
+            },
+            "long-talk": {
+              "label": "Long talk"
+            }
+          },
+          "qa": {
+            "standard": {
+              "label": "Qa standard"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "intro": {
+          "source": "no-time"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Talk standard"
+        },
+        "qa": {
+          "minutes": 10,
+          "source": "fill",
+          "label": "Qa standard"
+        }
+      }
+    },
+    "warnings": [
+      {
+        "kind": "KeyNotFound",
+        "key": "long-talk"
+      },
+      {
+        "kind": "RefNotFound",
+        "phase": "talk",
+        "key": "protect"
+      }
+    ]
+  }
+}

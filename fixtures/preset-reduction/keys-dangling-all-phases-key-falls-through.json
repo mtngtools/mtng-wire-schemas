@@ -1,0 +1,58 @@
+{
+  "name": "keys-dangling-all-phases-key-falls-through",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prPhasesPreset": "lightnin"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "all": "standard"
+          }
+        },
+        "phasePresets": {
+          "all": {
+            "standard": {
+              "talk": {
+                "label": "Standard talk"
+              }
+            },
+            "lightning": {
+              "talk": {
+                "label": "Lightning"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Standard talk"
+        }
+      }
+    },
+    "warnings": [
+      {
+        "kind": "KeyNotFound",
+        "key": "lightnin"
+      }
+    ]
+  }
+}

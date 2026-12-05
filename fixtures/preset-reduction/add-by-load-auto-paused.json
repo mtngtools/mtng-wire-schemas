@@ -1,0 +1,47 @@
+{
+  "name": "add-by-load-auto-paused",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prQaPreset": "qa-held"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "phasePresets": {
+          "qa": {
+            "qa-held": {
+              "load": "auto-paused"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "phaseAddHandling": "SourceOrLoad"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        },
+        "qa": {
+          "source": "no-time",
+          "load": "auto-paused"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

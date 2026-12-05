@@ -1,0 +1,59 @@
+{
+  "name": "add-named-load-lands-on-default-added-phase",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prIntroPreset": "opening"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "all": "standard"
+          }
+        },
+        "phasePresets": {
+          "all": {
+            "standard": {
+              "intro": {
+                "source": "no-time",
+                "load": "next"
+              }
+            }
+          },
+          "intro": {
+            "opening": {
+              "label": "Opening",
+              "load": "auto"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "label": "Opening",
+          "load": "auto"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

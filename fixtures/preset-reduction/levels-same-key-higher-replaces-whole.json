@@ -1,0 +1,57 @@
+{
+  "name": "levels-same-key-higher-replaces-whole",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prTalkPreset": "standard-talk"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "phasePresets": {
+          "talk": {
+            "standard-talk": {
+              "label": "Session talk"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "meeting-data",
+      "library": {
+        "phasePresets": {
+          "talk": {
+            "standard-talk": {
+              "label": "Meeting talk",
+              "load": "auto"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "presetOverrideHandling": "Replace"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Session talk"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

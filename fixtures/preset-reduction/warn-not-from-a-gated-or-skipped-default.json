@@ -1,0 +1,60 @@
+{
+  "name": "warn-not-from-a-gated-or-skipped-default",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        },
+        "qa": {
+          "minutes": 10,
+          "source": "fill"
+        }
+      }
+    },
+    "prQaPreset": "qa-short"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "qa": "qa-old"
+          },
+          "cueSets": {
+            "talk": "talk-cues-old"
+          }
+        },
+        "phasePresets": {
+          "qa": {
+            "qa-short": {
+              "label": "Short qa"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "cueHintDefaultHandling": "Never"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        },
+        "qa": {
+          "minutes": 10,
+          "source": "fill",
+          "label": "Short qa"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

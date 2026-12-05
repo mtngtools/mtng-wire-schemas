@@ -1,0 +1,99 @@
+{
+  "name": "keys-space-trim-ascii-whitespace-only",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "cuesRef": "\uFEFFtalk-standard"
+        }
+      }
+    },
+    "prTalkPreset": "short-talk\u00A0"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "hintSets": {
+            "talk": "\u00A0"
+          }
+        }
+      }
+    },
+    {
+      "name": "meeting-data",
+      "library": {
+        "defaultKeys": {
+          "hintSets": {
+            "talk": "talk-protect"
+          }
+        },
+        "cueSets": {
+          "talk-standard": [
+            {
+              "label": "warn",
+              "at": 5
+            },
+            {
+              "label": "timesUp",
+              "at": 0
+            }
+          ]
+        },
+        "hintSets": {
+          "talk-protect": [
+            {
+              "kind": "protectQA"
+            }
+          ]
+        },
+        "phasePresets": {
+          "talk": {
+            "short-talk": {
+              "label": "Short talk"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "keySpaceHandling": "Trim"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "timerHints": [
+            {
+              "kind": "protectQA"
+            }
+          ]
+        }
+      }
+    },
+    "warnings": [
+      {
+        "kind": "KeyNotFound",
+        "phase": "talk",
+        "key": "short-talk\u00A0"
+      },
+      {
+        "kind": "RefNotFound",
+        "phase": "talk",
+        "key": "\uFEFFtalk-standard"
+      },
+      {
+        "kind": "KeyNotFound",
+        "phase": "talk",
+        "key": "\u00A0"
+      }
+    ]
+  }
+}

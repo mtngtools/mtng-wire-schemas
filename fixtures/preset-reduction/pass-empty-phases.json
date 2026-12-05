@@ -1,0 +1,16 @@
+{
+  "name": "pass-empty-phases",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {}
+    }
+  },
+  "levels": [],
+  "expected": {
+    "timing": {
+      "phases": {}
+    },
+    "warnings": []
+  }
+}

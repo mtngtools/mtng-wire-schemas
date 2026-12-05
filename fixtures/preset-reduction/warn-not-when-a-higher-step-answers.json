@@ -1,0 +1,72 @@
+{
+  "name": "warn-not-when-a-higher-step-answers",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "phaseCues": [
+            {
+              "label": "input-warn",
+              "at": 5
+            }
+          ],
+          "cuesRef": "talk-old",
+          "timerHints": [
+            {
+              "kind": "x-input"
+            }
+          ]
+        }
+      }
+    },
+    "prTalkPreset": "long-talk",
+    "prIntroPreset": "intro-held"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "phasePresets": {
+          "talk": {
+            "long-talk": {
+              "label": "Long talk",
+              "timerHintsRef": "talk-protect-old"
+            }
+          },
+          "intro": {
+            "intro-held": {
+              "load": "next",
+              "cuesRef": "intro-old"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Long talk",
+          "phaseCues": [
+            {
+              "label": "input-warn",
+              "at": 5
+            }
+          ],
+          "timerHints": [
+            {
+              "kind": "x-input"
+            }
+          ]
+        }
+      }
+    },
+    "warnings": []
+  }
+}

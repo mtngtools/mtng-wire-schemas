@@ -1,0 +1,124 @@
+{
+  "name": "defaults-per-slot-from-highest-level",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        },
+        "qa": {
+          "minutes": 10,
+          "source": "fill"
+        }
+      }
+    }
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "intro": "session-intro"
+          },
+          "cueSets": {
+            "talk": "session-talk"
+          }
+        },
+        "cueSets": {
+          "session-talk": [
+            {
+              "label": "session-warn",
+              "at": 3
+            }
+          ]
+        },
+        "phasePresets": {
+          "intro": {
+            "session-intro": {
+              "source": "no-time",
+              "label": "Session welcome"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "meeting-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "intro": "meeting-intro",
+            "talk": "meeting-talk"
+          },
+          "cueSets": {
+            "talk": "meeting-talk",
+            "qa": "meeting-qa"
+          }
+        },
+        "cueSets": {
+          "meeting-talk": [
+            {
+              "label": "meeting-warn",
+              "at": 5
+            }
+          ],
+          "meeting-qa": [
+            {
+              "label": "meeting-qa-warn",
+              "at": 1
+            }
+          ]
+        },
+        "phasePresets": {
+          "intro": {
+            "meeting-intro": {
+              "source": "no-time",
+              "label": "Meeting welcome",
+              "load": "next"
+            }
+          },
+          "talk": {
+            "meeting-talk": {
+              "load": "auto"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "label": "Session welcome"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "load": "auto",
+          "phaseCues": [
+            {
+              "label": "session-warn",
+              "at": 3
+            }
+          ]
+        },
+        "qa": {
+          "minutes": 10,
+          "source": "fill",
+          "phaseCues": [
+            {
+              "label": "meeting-qa-warn",
+              "at": 1
+            }
+          ]
+        }
+      }
+    },
+    "warnings": []
+  }
+}

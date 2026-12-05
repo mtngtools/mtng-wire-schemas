@@ -1,0 +1,84 @@
+{
+  "name": "gate-cue-hint-always",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    }
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "cueSets": {
+            "intro": "intro-chime",
+            "talk": "talk-standard"
+          },
+          "hintSets": {
+            "talk": "talk-protect"
+          }
+        },
+        "cueSets": {
+          "intro-chime": [
+            {
+              "label": "chime",
+              "at": 0
+            }
+          ],
+          "talk-standard": [
+            {
+              "label": "warn",
+              "at": 5
+            },
+            {
+              "label": "timesUp",
+              "at": 0
+            }
+          ]
+        },
+        "hintSets": {
+          "talk-protect": [
+            {
+              "kind": "protectQA"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "options": {
+    "cueHintDefaultHandling": "Always"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "phaseCues": [
+            {
+              "label": "warn",
+              "at": 5
+            },
+            {
+              "label": "timesUp",
+              "at": 0
+            }
+          ],
+          "timerHints": [
+            {
+              "kind": "protectQA"
+            }
+          ]
+        }
+      }
+    },
+    "warnings": []
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "name": "gate-preset-never",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    }
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "intro": "intro-next",
+            "talk": "standard-talk"
+          },
+          "cueSets": {
+            "talk": "talk-standard"
+          }
+        },
+        "cueSets": {
+          "talk-standard": [
+            {
+              "label": "warn",
+              "at": 5
+            },
+            {
+              "label": "timesUp",
+              "at": 0
+            }
+          ]
+        },
+        "phasePresets": {
+          "intro": {
+            "intro-next": {
+              "source": "no-time",
+              "load": "next"
+            }
+          },
+          "talk": {
+            "standard-talk": {
+              "label": "Standard talk",
+              "load": "auto"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "presetDefaultHandling": "Never"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "phaseCues": [
+            {
+              "label": "warn",
+              "at": 5
+            },
+            {
+              "label": "timesUp",
+              "at": 0
+            }
+          ]
+        }
+      }
+    },
+    "warnings": []
+  }
+}

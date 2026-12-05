@@ -1,0 +1,45 @@
+{
+  "name": "pass-notes-untouched-by-warnings",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "cuesRef": "talk-standard"
+        }
+      },
+      "fit": {
+        "fit": "exact"
+      },
+      "resolverNotes": [
+        "2 fills normalized"
+      ]
+    }
+  },
+  "levels": [],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      },
+      "fit": {
+        "fit": "exact"
+      },
+      "resolverNotes": [
+        "2 fills normalized"
+      ]
+    },
+    "warnings": [
+      {
+        "kind": "RefNotFound",
+        "phase": "talk",
+        "key": "talk-standard"
+      }
+    ]
+  }
+}

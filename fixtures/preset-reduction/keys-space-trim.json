@@ -1,0 +1,67 @@
+{
+  "name": "keys-space-trim",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "cuesRef": "talk-standard"
+        }
+      }
+    },
+    "prTalkPreset": " short-talk\t"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "cueSets": {
+          " talk-standard ": [
+            {
+              "label": "warn",
+              "at": 5
+            },
+            {
+              "label": "timesUp",
+              "at": 0
+            }
+          ]
+        },
+        "phasePresets": {
+          "talk": {
+            "short-talk": {
+              "label": "Short talk"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "keySpaceHandling": "Trim"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Short talk",
+          "phaseCues": [
+            {
+              "label": "warn",
+              "at": 5
+            },
+            {
+              "label": "timesUp",
+              "at": 0
+            }
+          ]
+        }
+      }
+    },
+    "warnings": []
+  }
+}

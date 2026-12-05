@@ -1,0 +1,70 @@
+{
+  "name": "ladder-empty-array-counts-as-set",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "phaseCues": []
+        }
+      }
+    },
+    "prTalkPreset": "short-talk"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "cueSets": {
+            "talk": "talk-standard"
+          },
+          "hintSets": {
+            "talk": "talk-protect"
+          }
+        },
+        "cueSets": {
+          "talk-standard": [
+            {
+              "label": "warn",
+              "at": 5
+            },
+            {
+              "label": "timesUp",
+              "at": 0
+            }
+          ]
+        },
+        "hintSets": {
+          "talk-protect": [
+            {
+              "kind": "protectQA"
+            }
+          ]
+        },
+        "phasePresets": {
+          "talk": {
+            "short-talk": {
+              "timerHints": []
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "phaseCues": [],
+          "timerHints": []
+        }
+      }
+    },
+    "warnings": []
+  }
+}

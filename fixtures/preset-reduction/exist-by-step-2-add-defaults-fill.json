@@ -1,0 +1,79 @@
+{
+  "name": "exist-by-step-2-add-defaults-fill",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prPhasesPreset": "workshop"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "intro": "intro-next"
+          },
+          "cueSets": {
+            "intro": "intro-chime"
+          }
+        },
+        "cueSets": {
+          "intro-chime": [
+            {
+              "label": "chime",
+              "at": 0
+            }
+          ]
+        },
+        "phasePresets": {
+          "all": {
+            "workshop": {
+              "intro": {
+                "source": "no-time",
+                "label": "Welcome"
+              }
+            }
+          },
+          "intro": {
+            "intro-next": {
+              "load": "next"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "presetDefaultHandling": "IfPhaseExists",
+    "cueHintDefaultHandling": "IfPhaseExists"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "label": "Welcome",
+          "load": "next",
+          "phaseCues": [
+            {
+              "label": "chime",
+              "at": 0
+            }
+          ]
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

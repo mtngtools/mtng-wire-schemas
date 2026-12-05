@@ -1,0 +1,73 @@
+{
+  "name": "defaults-higher-choice-ref-dangles",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    }
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "all": "workshop"
+          }
+        },
+        "phasePresets": {
+          "all": {
+            "workshop": {
+              "talk": {
+                "label": "Workshop",
+                "phasePresetRef": "long-tlak"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "meeting-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "talk": "standard-talk"
+          }
+        },
+        "phasePresets": {
+          "talk": {
+            "standard-talk": {
+              "label": "Standard talk",
+              "load": "auto"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Workshop",
+          "load": "auto"
+        }
+      }
+    },
+    "warnings": [
+      {
+        "kind": "RefNotFound",
+        "phase": "talk",
+        "key": "long-tlak"
+      }
+    ]
+  }
+}

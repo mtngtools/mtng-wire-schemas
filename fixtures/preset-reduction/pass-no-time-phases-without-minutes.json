@@ -1,0 +1,40 @@
+{
+  "name": "pass-no-time-phases-without-minutes",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "label": "Welcome"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        },
+        "qa": {
+          "source": "normalized-no-time"
+        }
+      }
+    }
+  },
+  "levels": [],
+  "expected": {
+    "timing": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "label": "Welcome"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        },
+        "qa": {
+          "source": "normalized-no-time"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

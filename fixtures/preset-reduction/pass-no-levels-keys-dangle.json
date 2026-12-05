@@ -1,0 +1,44 @@
+{
+  "name": "pass-no-levels-keys-dangle",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "cuesRef": "talk-standard"
+        }
+      }
+    },
+    "prPhasesPreset": "workshop",
+    "prTalkPreset": "short-talk"
+  },
+  "levels": [],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "warnings": [
+      {
+        "kind": "KeyNotFound",
+        "key": "workshop"
+      },
+      {
+        "kind": "KeyNotFound",
+        "phase": "talk",
+        "key": "short-talk"
+      },
+      {
+        "kind": "RefNotFound",
+        "phase": "talk",
+        "key": "talk-standard"
+      }
+    ]
+  }
+}

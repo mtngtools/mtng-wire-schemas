@@ -1,0 +1,56 @@
+{
+  "name": "keys-case-level-by-level",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prTalkPreset": "short-talk"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "phasePresets": {
+          "talk": {
+            "Short-Talk": {
+              "label": "Session short talk"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "meeting-data",
+      "library": {
+        "phasePresets": {
+          "talk": {
+            "short-talk": {
+              "label": "Meeting short talk"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "keyCaseHandling": "IgnoreCase"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Session short talk"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

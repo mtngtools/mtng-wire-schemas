@@ -1,0 +1,82 @@
+{
+  "name": "defaults-off-by-empty-set-or-preset",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    }
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "talk": "none"
+          },
+          "cueSets": {
+            "talk": "none"
+          }
+        },
+        "cueSets": {
+          "none": []
+        },
+        "phasePresets": {
+          "talk": {
+            "none": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "meeting-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "talk": "standard-talk"
+          },
+          "cueSets": {
+            "talk": "talk-standard"
+          }
+        },
+        "cueSets": {
+          "talk-standard": [
+            {
+              "label": "warn",
+              "at": 5
+            },
+            {
+              "label": "timesUp",
+              "at": 0
+            }
+          ]
+        },
+        "phasePresets": {
+          "talk": {
+            "standard-talk": {
+              "label": "Standard talk",
+              "load": "auto"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "phaseCues": []
+        }
+      }
+    },
+    "warnings": []
+  }
+}

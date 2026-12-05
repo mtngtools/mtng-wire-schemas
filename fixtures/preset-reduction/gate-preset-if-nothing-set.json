@@ -1,0 +1,93 @@
+{
+  "name": "gate-preset-if-nothing-set",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "label": "Welcome"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "start": "2026-09-29T14:00:00Z",
+          "end": "2026-09-29T14:30:00Z"
+        },
+        "qa": {
+          "minutes": 10,
+          "source": "fill",
+          "phaseCues": []
+        }
+      }
+    }
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "intro": "intro-default",
+            "talk": "talk-default",
+            "qa": "qa-default"
+          }
+        },
+        "hintSets": {
+          "talk-protect": [
+            {
+              "kind": "protectQA"
+            }
+          ]
+        },
+        "phasePresets": {
+          "intro": {
+            "intro-default": {
+              "label": "Default intro",
+              "load": "auto"
+            }
+          },
+          "talk": {
+            "talk-default": {
+              "label": "Default talk",
+              "load": "auto"
+            }
+          },
+          "qa": {
+            "qa-default": {
+              "label": "Default qa",
+              "load": "auto"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "presetDefaultHandling": "IfNothingSet"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "label": "Welcome"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "start": "2026-09-29T14:00:00Z",
+          "end": "2026-09-29T14:30:00Z",
+          "label": "Default talk",
+          "load": "auto"
+        },
+        "qa": {
+          "minutes": 10,
+          "source": "fill",
+          "phaseCues": []
+        }
+      }
+    },
+    "warnings": []
+  }
+}

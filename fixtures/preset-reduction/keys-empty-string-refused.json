@@ -1,0 +1,19 @@
+{
+  "name": "keys-empty-string-refused",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prTalkPreset": ""
+  },
+  "levels": [],
+  "expected": {
+    "rejected": true
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "name": "keys-case-ignore-not-beyond-ascii",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "cuesRef": "\u212Aelvin"
+        }
+      }
+    },
+    "prTalkPreset": "CAF\u00C9"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "cueSets": {
+          "kelvin": [
+            {
+              "label": "kelvin-warn",
+              "at": 5
+            }
+          ]
+        },
+        "phasePresets": {
+          "talk": {
+            "caf\u00E9": {
+              "label": "Cafe talk"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "keyCaseHandling": "IgnoreCase"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "warnings": [
+      {
+        "kind": "KeyNotFound",
+        "phase": "talk",
+        "key": "CAF\u00C9"
+      },
+      {
+        "kind": "RefNotFound",
+        "phase": "talk",
+        "key": "\u212Aelvin"
+      }
+    ]
+  }
+}

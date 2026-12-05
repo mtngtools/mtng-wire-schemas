@@ -1,0 +1,76 @@
+{
+  "name": "add-jason-cases-source-only",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prQaPreset": "qa-remaining"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "intro": "intro-next"
+          }
+        },
+        "hintSets": {
+          "remaining": [
+            {
+              "kind": "remaining"
+            }
+          ]
+        },
+        "phasePresets": {
+          "intro": {
+            "intro-next": {
+              "source": "no-time",
+              "load": "next"
+            }
+          },
+          "qa": {
+            "qa-remaining": {
+              "source": "no-time",
+              "load": "auto",
+              "timerHintsRef": "remaining"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "phaseAddHandling": "SourceOnly"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "load": "next"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        },
+        "qa": {
+          "source": "no-time",
+          "load": "auto",
+          "timerHints": [
+            {
+              "kind": "remaining"
+            }
+          ]
+        }
+      }
+    },
+    "warnings": []
+  }
+}

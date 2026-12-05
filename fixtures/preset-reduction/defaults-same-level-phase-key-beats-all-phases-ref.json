@@ -1,0 +1,64 @@
+{
+  "name": "defaults-same-level-phase-key-beats-all-phases-ref",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    }
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "all": "workshop",
+            "talk": "short-talk"
+          }
+        },
+        "phasePresets": {
+          "all": {
+            "workshop": {
+              "talk": {
+                "load": "auto-paused",
+                "phasePresetRef": "long-talk"
+              }
+            }
+          },
+          "talk": {
+            "short-talk": {
+              "label": "Short talk",
+              "load": "auto"
+            },
+            "long-talk": {
+              "label": "Long talk",
+              "timerHints": [
+                {
+                  "kind": "x-long-talk"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "load": "auto-paused",
+          "label": "Short talk"
+        }
+      }
+    },
+    "warnings": []
+  }
+}
