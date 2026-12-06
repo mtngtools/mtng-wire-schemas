@@ -1,0 +1,55 @@
+{
+  "name": "warn-not-default-phase-preset-once-fields-set",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    }
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "all": "workshop",
+            "talk": "gone"
+          }
+        },
+        "phasePresets": {
+          "all": {
+            "workshop": {
+              "talk": {
+                "label": "Workshop",
+                "load": "auto",
+                "phaseCues": [],
+                "timerHints": [],
+                "phasePresetRef": "long-tlak"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Workshop",
+          "load": "auto",
+          "phaseCues": [],
+          "timerHints": []
+        }
+      }
+    },
+    "warnings": []
+  }
+}

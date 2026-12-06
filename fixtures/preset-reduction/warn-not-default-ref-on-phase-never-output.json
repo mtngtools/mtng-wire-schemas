@@ -1,0 +1,51 @@
+{
+  "name": "warn-not-default-ref-on-phase-never-output",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    }
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "all": "workshop"
+          }
+        },
+        "phasePresets": {
+          "all": {
+            "workshop": {
+              "talk": {
+                "label": "Workshop"
+              },
+              "qa": {
+                "label": "Workshop questions",
+                "phasePresetRef": "short-qa"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Workshop"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

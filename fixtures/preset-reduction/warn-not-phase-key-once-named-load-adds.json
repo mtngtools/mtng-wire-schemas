@@ -1,0 +1,56 @@
+{
+  "name": "warn-not-phase-key-once-named-load-adds",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prPhasesPreset": "workshop",
+    "prQaPreset": "short-qa"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "phasePresets": {
+          "all": {
+            "workshop": {
+              "qa": {
+                "label": "Questions",
+                "load": "auto",
+                "phaseCues": [],
+                "timerHints": []
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "phaseAddHandling": "SourceOrLoad"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        },
+        "qa": {
+          "source": "no-time",
+          "label": "Questions",
+          "load": "auto",
+          "phaseCues": [],
+          "timerHints": []
+        }
+      }
+    },
+    "warnings": []
+  }
+}

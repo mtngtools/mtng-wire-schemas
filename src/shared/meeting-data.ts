@@ -205,7 +205,7 @@ export const calculatedPhase = phaseBody
     "One phase at the Calculated tier: the phase body (label, load, phaseCues, timerHints, " +
       "cuesRef, timerHintsRef) with its durations resolved — minutes and source required, start " +
       "and end optional with end carrying start. Cue and hint sources stay symbolic and refs " +
-      "stay refs; the Timer manager resolves and reduces at phase load.",
+      "stay refs: calculation resolves neither.",
   );
 
 /**
@@ -254,9 +254,8 @@ export const phaseFit = z
  * calculation depend on `fit` and `resolverNotes`; every one is an {@link agendaTiming}, which is
  * what a presentation carries.
  *
- * `phases` is a per-phase record keyed by {@link phaseKey} — the same `{ intro?, talk?, qa? }`
- * on the wire and in TypeScript as upstream's object, and one titled class in the mirror rather
- * than three (see `phaseKey` for the evidence).
+ * `phases` is a per-phase record keyed by {@link phaseKey}, as every per-phase container on this
+ * wire is — the same `{ intro?, talk?, qa? }` in JSON and in TypeScript as upstream's object.
  */
 export const presentationCalculatedTiming = z
   .strictObject({
