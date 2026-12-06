@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$ref": "#/definitions/PhaseLevelNames",
+  "definitions": {
+    "PhaseLevelNames": {
+      "type": "string",
+      "enum": [
+        "meeting-data",
+        "room-data",
+        "session-data",
+        "presentation-data",
+        "room-config",
+        "meeting-config",
+        "org-config"
+      ],
+      "description": "The common names of a phase library's level, as a host passes it to preset reduction: a meeting's, room's or session's library from meeting data; the presentation's own input; and a room's, meeting's or organization's library from configuration. A name only labels the trace and never changes how anything resolves. A level's name stays an open string."
+    }
+  }
+}

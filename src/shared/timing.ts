@@ -1,20 +1,27 @@
 import { z } from "zod";
 
 /**
- * Presentation-timing vocabulary shared by the `presentation` and `timer` domains.
+ * Presentation-timing vocabulary: what a phase is, and the values it carries.
+ *
+ * **A phase is a part of a session's agenda** within a presentation's block — `intro`, `talk`,
+ * `qa` — and marks where the session is, whether or not a timer runs. `load` and `timerHints` are
+ * guidance for a timer, and keep their names; nothing else here is the timer's
+ * (mtngtools/mtng-dotnet-mono#1405). The `presentation` and `timer` domains share it, and so do the
+ * phase documents.
  *
  * Nothing here is a message and nothing here has a `domain` — which is why `src/shared/` sits
  * outside `src/messages/` rather than beside the domains, where it would read as a fifth one
  * (mtngtools/mtng-dotnet-mono#380).
  *
  * **Why this vocabulary is shared rather than imported across the domains.** The `presentation`
- * group's calculated entries are built from it (`meeting-data.ts`) and ride
+ * group's agenda phases are built from it (`meeting-data.ts`) and ride
  * `presentation.state-changed` and `presentation.enter`; the timer's own events carry the
- * presentation domain's context back out (mtngtools/mtng-dotnet-mono#378); and the `TimerPresets`
- * document (`messages/timer/documents.ts`) is authored in it too, so a host spells one vocabulary
- * on the wire and in configuration (ADR-0033). The dependency therefore runs both ways, and both
- * `common.ts` files build Zod schemas at module top level — so mutual imports would be a circular
- * *runtime* dependency in which one side evaluates to `undefined` depending on entry order.
+ * presentation domain's context back out (mtngtools/mtng-dotnet-mono#378); and the `PhaseLibrary`
+ * document (`documents/phases.ts`) is authored in it too, so a host spells one vocabulary on the
+ * wire, in meeting data and in configuration (ADR-0033). The dependency therefore runs both ways,
+ * and both `common.ts` files build Zod schemas at module top level — so mutual imports would be a
+ * circular *runtime* dependency in which one side evaluates to `undefined` depending on entry
+ * order.
  *
  * **The module is the unit, not the individual export.** `timerCue` lives here even though only
  * the timer domain imports it today: it is what {@link phaseCue} reduces *into*, and the two are
@@ -32,7 +39,7 @@ import { z } from "zod";
  * the README asks to keep small.
  *
  * **Two shapes carry a `.meta({ title })`** — {@link phaseCue} and {@link timerHint} — because the
- * `TimerPresets` document reaches them as the value of a `z.record()`, where there is no property
+ * `PhaseLibrary` document reaches them as the value of a `z.record()`, where there is no property
  * name for the mirror to name the C# class after: two untitled shapes there would both be
  * `Anonymous`, and the second would silently take the first's class. Under a named property the
  * property still wins (`…PhaseCues`, `…TimerHints`), so the title changes nothing on the messages
@@ -88,10 +95,9 @@ export const timerCue = z
  * Contrast {@link timerCue}, the **reduced** form the timer broadcasts as its own state: one
  * signed clock value, with `anchor` already collapsed into its sign.
  *
- * **`label` where upstream spells it `kind` — a deliberate divergence.** This wire has called the
- * string `label` since 0.5.0 and the cue-family prefix rule binds to that spelling; adopting
- * upstream's here would rename one string midway through its own pipeline, producer to
- * `furthestCue`. The divergence is in the name only — the meaning is upstream's exactly.
+ * **`label`, as upstream spells it too.** This wire has called the string `label` since 0.5.0 and
+ * the cue-family prefix rule binds to that spelling; upstream takes the wire's spelling in every
+ * tier (mtngtools/mtng-dotnet-mono#1405).
  */
 export const phaseCue = z
   .strictObject({
@@ -102,7 +108,7 @@ export const phaseCue = z
         "Cue name, e.g. 'warn' or 'timesUp'. Free-form, and carried verbatim into the reduced " +
           "cue the timer broadcasts. A label that begins with a cue family's name belongs to " +
           "that family — 'warn2' is a 'warn'. Consumer-facing only: it plays no part in the " +
-          "timing calculation. (Upstream spells this field 'kind'.)",
+          "timing calculation.",
       ),
     anchor: z
       .enum(["start", "end"])
@@ -288,10 +294,10 @@ export const phaseKey = z.enum(["intro", "talk", "qa"]);
  * The phase body — the four behaviour/display props a phase authors, plus the two refs that name
  * a cue or hint set in a library instead of spelling it inline.
  *
- * Shared by the `presentation` group's calculated entry (which adds the durations to it) and by
- * a `TimerPresets` preset (which is exactly this, per phase). Refs are legal in both: the Timer
- * manager dereferences them against the library levels its dialect has, and inline beats ref
- * when both are set — upstream's rule (ADR-0033). No `minutes`: a body is behaviour, never
+ * Shared by the `presentation` group's agenda phase (which adds the durations to it) and by a
+ * `PhaseLibrary` preset (which adds `source`, and on an all-phases entry `phasePresetRef`). Refs
+ * are legal in both: whoever resolves them does so against the libraries it has, and inline beats
+ * ref when both are set — upstream's rule (ADR-0033). No `minutes`: a body is behaviour, never
  * duration.
  *
  * Every member is optional. The keys are `.min(1)` — an empty key would be a second way of

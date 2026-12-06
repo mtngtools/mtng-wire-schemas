@@ -1,0 +1,74 @@
+{
+  "name": "gate-preset-if-nothing-set-sees-named-presets",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prPhasesPreset": "workshop",
+    "prTalkPreset": "long-talk"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "all": "standard",
+            "intro": "intro-default"
+          }
+        },
+        "phasePresets": {
+          "all": {
+            "workshop": {
+              "intro": {
+                "source": "no-time"
+              }
+            },
+            "standard": {
+              "talk": {
+                "label": "Standard talk"
+              }
+            }
+          },
+          "intro": {
+            "intro-default": {
+              "label": "Default intro",
+              "load": "auto"
+            }
+          },
+          "talk": {
+            "long-talk": {
+              "load": "auto-paused"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "presetDefaultHandling": "IfNothingSet"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "label": "Default intro",
+          "load": "auto"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "load": "auto-paused"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

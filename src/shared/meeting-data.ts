@@ -8,13 +8,13 @@ import { phaseBody, phaseKey } from "./timing.ts";
  *
  * **Field names and structure are upstream's; encodings and vocabularies are this wire's.** Every
  * datetime is ISO-8601 UTC where upstream holds unix milliseconds; the phase vocabulary is
- * `timing.ts`'s (`label` where upstream spells the cue field `kind`, `phaseCues` where it spells
- * the array `cues`); every union is a tagged record with a `.check()`, because `oneOf` does not
- * survive the C# mirror; and there is no passthrough — a host's own properties ride a named bag.
+ * `timing.ts`'s, whose spellings upstream shares (`phaseCues`, a cue's `label`); every union is a
+ * tagged record with a `.check()`, because `oneOf` does not survive the C# mirror; and there is no
+ * passthrough — a host's own properties ride a named bag.
  *
  * **Required where the type has an honest empty, optional where it does not.** `prId`, `prTitle`
- * (`""` allowed), a speaker's `spId` and `spFullName` (`""` allowed), and a calculated entry's
- * `minutes` and `source` are required. Every datetime is optional — a datetime has no honest
+ * (`""` allowed), a speaker's `spId` and `spFullName` (`""` allowed), and an agenda phase's
+ * `source` are required, and so is its `minutes` except on a phase with no time. Every datetime is optional — a datetime has no honest
  * empty, and a sentinel window would feed the hint machinery garbage — and the later of a pair
  * carries the earlier. Arrays are three-state: absent is *unknown*, `[]` is *none*, populated is
  * the list. A consumer that wants upstream's required shape takes the **reliable view** its own
@@ -29,9 +29,9 @@ import { phaseBody, phaseKey } from "./timing.ts";
  * Content wherever it is logged (#717).
  *
  * **Raw `prPhases` never rides.** The group carries the Calculated tier — `prPhasesCalculated`,
- * every phase, refs intact — and `prPhasesPreset`; two differently-shaped objects keyed
- * `intro`/`talk`/`qa` in one message would merge silently in the C# mirror, and the room uses
- * nothing from the raw tier.
+ * an {@link agendaTiming}, every phase, refs intact — and the four preset keys; two
+ * differently-shaped objects keyed `intro`/`talk`/`qa` in one message would merge silently in the
+ * C# mirror, and the room uses nothing from the raw tier.
  *
  * The family is `mt` / `rm` / `ss` / `pr` / `sp`; `presentation` and `speaker` are here now, the
  * rest when an effort brings them onto the wire. The `session` group stays in
@@ -132,6 +132,24 @@ export const speaker = z
   );
 
 /**
+ * How a calculated phase's duration came to be what it is — upstream's
+ * `PhaseCalculatedTiming['source']`, closed. Shared by the calculator's {@link calculatedPhase} and
+ * the {@link agendaPhase} room data carries, so the two cannot drift.
+ */
+const phaseSource = z
+  .enum(["concrete", "fill", "no-time", "normalized-fill", "normalized-no-time"])
+  .describe(
+    "How the duration came to be what it is: 'concrete' was authored, 'fill' absorbed the " +
+      "block time the concrete phases left, 'no-time' is off the committed clock, and the " +
+      "two 'normalized-*' arms record that the input asked for two or more fills and the " +
+      "resolver's priority fallback picked a winner. Closed — upstream's " +
+      "PhaseCalculatedTiming.source, verbatim.",
+  );
+
+/** The two sources on which an agenda phase may leave `minutes` out: it reads as `0`. */
+const noTimeSources: ReadonlySet<string> = new Set(["no-time", "normalized-no-time"]);
+
+/**
  * One phase at the **Calculated** tier — the phase body with its durations resolved and its cue
  * and hint sources still symbolic. Upstream's `PresentationCalculatedPhase`, in the dialect.
  *
@@ -168,15 +186,7 @@ export const calculatedPhase = phaseBody
         "The phase's calculated end, ISO-8601 UTC. end carries start — an end without a start " +
           "says nothing.",
       ),
-    source: z
-      .enum(["concrete", "fill", "no-time", "normalized-fill", "normalized-no-time"])
-      .describe(
-        "How the duration came to be what it is: 'concrete' was authored, 'fill' absorbed the " +
-          "block time the concrete phases left, 'no-time' is off the committed clock, and the " +
-          "two 'normalized-*' arms record that the input asked for two or more fills and the " +
-          "resolver's priority fallback picked a winner. Closed — upstream's " +
-          "PhaseCalculatedTiming.source, verbatim.",
-      ),
+    source: phaseSource,
   })
   .check((ctx) => {
     const { start, end } = ctx.value;
@@ -239,12 +249,14 @@ export const phaseFit = z
   );
 
 /**
- * Upstream's `PresentationCalculatedTiming` — the cached complex-resolver output a presentation
- * carries: its phases at the Calculated tier, how they fit the block, and the resolver's notes.
+ * Upstream's `PresentationCalculatedTiming` — the calculator's output: its phases at the
+ * Calculated tier, how they fit the block, and the resolver's notes. Strict, because consumers of
+ * calculation depend on `fit` and `resolverNotes`; every one is an {@link agendaTiming}, which is
+ * what a presentation carries.
  *
  * `phases` is a per-phase record keyed by {@link phaseKey} — the same `{ intro?, talk?, qa? }`
- * on the wire and in TypeScript as upstream's object, and one `…CalculatedPhase` class in the
- * mirror rather than three (see `phaseKey` for the evidence).
+ * on the wire and in TypeScript as upstream's object, and one titled class in the mirror rather
+ * than three (see `phaseKey` for the evidence).
  */
 export const presentationCalculatedTiming = z
   .strictObject({
@@ -265,9 +277,131 @@ export const presentationCalculatedTiming = z
   })
   .describe(
     "Upstream's PresentationCalculatedTiming: the calculated phases, how they fit the block, and " +
-      "the resolver's notes. Cached complex-resolver output, carried so the room can resolve " +
-      "refs and reduce without recomputing durations.",
+      "the resolver's notes — the calculator's strict output. Every one is an AgendaTiming.",
   );
+
+/**
+ * One phase as room data carries it — upstream's `AgendaPhase`: the phase body with its
+ * calculated timing, and its cue and hint sources still symbolic.
+ *
+ * Slimmer than {@link calculatedPhase} in one member. `source` is required, because it is what
+ * says a phase exists with no time; `minutes` is required on every source but `no-time` and
+ * `normalized-no-time`, where it may be left out and reads as `0`. That is how a phase with no
+ * time is written by hand, and how a phase that preset reduction added arrives: `{ source:
+ * "no-time" }` and the fields the ladder gave it, with no `minutes`, `start` or `end`. Every
+ * calculated phase is an agenda phase.
+ *
+ * Refs ride along intact — `cuesRef`, `timerHintsRef` on the body — because dereferencing them
+ * needs the libraries; a producer may reduce first, and inline beats ref, so a reduced phase and
+ * a ref-bearing one are one wire shape (ADR-0033).
+ */
+export const agendaPhase = phaseBody
+  .extend({
+    source: phaseSource,
+    minutes: z
+      .number()
+      .nonnegative()
+      .optional()
+      .describe(
+        "The phase's CALCULATED duration in minutes, fractions allowed; 0 for a no-time phase or " +
+          "a starved fill. Required, except when source is 'no-time' or 'normalized-no-time': " +
+          "then it may be left out, and reads as 0. The Timer manager's allocation basis, and " +
+          "the denominator a percent floor or cap measures against; an authored, qualifying " +
+          "'remaining' hint still wins the basis.",
+      ),
+    start: z
+      .iso
+      .datetime()
+      .optional()
+      .describe(
+        "Where the phase sits in the block — its calculated start, ISO-8601 UTC. Equal to end " +
+          "for a zero-length phase. Optional: a producer without a schedule, or a phase preset " +
+          "reduction added, has no honest value to send.",
+      ),
+    end: z
+      .iso
+      .datetime()
+      .optional()
+      .describe(
+        "The phase's calculated end, ISO-8601 UTC. end carries start — an end without a start " +
+          "says nothing.",
+      ),
+  })
+  .check((ctx) => {
+    const { start, end, minutes, source } = ctx.value;
+
+    if (end !== undefined && start === undefined) {
+      ctx.issues.push({
+        code: "custom",
+        input: ctx.value,
+        path: ["start"],
+        message: "end carries start — a phase's end says nothing without its start",
+      });
+    }
+
+    if (minutes === undefined && !noTimeSources.has(source)) {
+      ctx.issues.push({
+        code: "custom",
+        input: ctx.value,
+        path: ["minutes"],
+        message: `a '${source}' phase carries minutes — only a no-time phase may leave them out`,
+      });
+    }
+  })
+  .meta({ title: "AgendaPhase" })
+  .describe(
+    "One phase as room data carries it: the phase body (label, load, phaseCues, timerHints, " +
+      "cuesRef, timerHintsRef) with its calculated timing — source required; minutes required " +
+      "except on a 'no-time' or 'normalized-no-time' phase, where absent reads as 0; start and " +
+      "end optional with end carrying start. Cue and hint sources stay symbolic and refs stay " +
+      "refs.",
+  );
+
+/**
+ * Upstream's `AgendaTiming` — the slimmer timing room data needs, and the one preset reduction
+ * takes and gives back: the phases, and optionally how they fit the block and the resolver's
+ * notes. `fit` and `resolverNotes` are outputs of calculation that room data need not keep. Every
+ * {@link presentationCalculatedTiming} is one.
+ */
+export const agendaTiming = z
+  .strictObject({
+    phases: z
+      .partialRecord(phaseKey, agendaPhase)
+      .describe(
+        "The phases that exist, keyed intro / talk / qa. A phase the presentation does not have " +
+          "is absent; a phase that exists with no committed time is present, with source " +
+          "'no-time' and minutes 0 or none. {} is allowed. No other key is legal.",
+      ),
+    fit: phaseFit.optional(),
+    resolverNotes: z
+      .array(z.string())
+      .optional()
+      .describe(
+        "The resolver's data-quality diagnostics — '≥2 fill normalized' and the like. Not the " +
+          "cue schedule, and preset reduction never writes here. Optional, and may be empty.",
+      ),
+  })
+  .describe(
+    "Upstream's AgendaTiming: the phases (keyed intro / talk / qa, each an AgendaPhase), and " +
+      "optionally fit and resolverNotes. What a presentation carries as prPhasesCalculated, and " +
+      "what preset reduction takes and gives back. Every calculator output is one.",
+  );
+
+/**
+ * A presentation's key for one phase's preset — upstream's `prIntroPreset`, `prTalkPreset`,
+ * `prQaPreset`. A fresh schema per phase, so each carries its own description.
+ */
+const phasePresetKey = (phase: "intro" | "talk" | "qa") =>
+  z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      `The key of a ${phase} phase preset in a phase library's phasePresets.${phase}. It beats, ` +
+        `for the ${phase} phase, the phase preset an all-phases preset names; phase presets never ` +
+        "stack. Resolved against the libraries whoever resolves it has; a key that finds nothing " +
+        "counts as not set. Never affects durations.",
+    );
 
 /**
  * The presentation — upstream's `PresentationFull`, field for field, in the wire's dialect.
@@ -337,12 +471,15 @@ export const presentation = z
       .min(1)
       .optional()
       .describe(
-        "The key of a phases preset in the library — upstream's 'quick copy of everything', for " +
-          "speaker systems that can set one field. Resolved at phase load against the levels " +
-          "the room has, Timer:Presets among them; a dangling key falls through as if unset, " +
-          "with a resolverNotes line. Never affects durations.",
+        "The key of an all-phases preset in a phase library's phasePresets.all — upstream's " +
+          "'quick copy of everything', for speaker systems that can set one field. Resolved " +
+          "against the libraries whoever resolves it has, the room's levels among them; a key " +
+          "that finds nothing counts as not set. Never affects durations.",
       ),
-    prPhasesCalculated: presentationCalculatedTiming.optional(),
+    prIntroPreset: phasePresetKey("intro"),
+    prTalkPreset: phasePresetKey("talk"),
+    prQaPreset: phasePresetKey("qa"),
+    prPhasesCalculated: agendaTiming.optional(),
     prSpeakers: z
       .array(speaker)
       .describe(
@@ -394,6 +531,7 @@ export const presentation = z
       "never on phase 'none', and a producer may always send it whatever the room's dialect. " +
       "Identity and display; the scheduled window (prEnd carries prStart); prSpeakers, and " +
       "prModerators or prModeratorIds (one-of); prMetadata, a named bag opaque to the room; and " +
-      "the Calculated tier — prPhasesCalculated for every phase, refs intact, with " +
-      "prPhasesPreset. Raw prPhases never rides. Its prId equals the core's.",
+      "the Calculated tier — prPhasesCalculated, an AgendaTiming for every phase, refs intact, " +
+      "with prPhasesPreset and the per-phase keys prIntroPreset, prTalkPreset and prQaPreset. Raw " +
+      "prPhases never rides. Its prId equals the core's.",
   );

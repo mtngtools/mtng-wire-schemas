@@ -1,0 +1,66 @@
+{
+  "name": "warn-once-per-kind-phase-and-key",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "cuesRef": "old"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "cuesRef": "old"
+        }
+      }
+    },
+    "prPhasesPreset": "gone",
+    "prTalkPreset": "long-talk"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "phasePresets": {
+          "talk": {
+            "long-talk": {
+              "label": "Long talk",
+              "cuesRef": "old"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "intro": {
+          "source": "no-time"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Long talk"
+        }
+      }
+    },
+    "warnings": [
+      {
+        "kind": "KeyNotFound",
+        "key": "gone"
+      },
+      {
+        "kind": "RefNotFound",
+        "phase": "intro",
+        "key": "old"
+      },
+      {
+        "kind": "RefNotFound",
+        "phase": "talk",
+        "key": "old"
+      }
+    ]
+  }
+}

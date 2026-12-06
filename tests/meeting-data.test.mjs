@@ -4,6 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  agendaPhase,
+  agendaTiming,
   calculatedPhase,
   phaseFit,
   presentation,
@@ -81,6 +83,23 @@ test("presentation: prPhasesPreset is a non-empty key", () => {
   assertRejects(presentation, { prId: "pr-1", prTitle: "t", prPhasesPreset: "" }, "prPhasesPreset");
 });
 
+test("presentation: the per-phase preset keys are optional, non-empty keys", () => {
+  const base = { prId: "pr-1", prTitle: "t" };
+  assertAccepts(presentation, { ...base, prIntroPreset: "intro-next", prTalkPreset: "long-talk", prQaPreset: "qa-remaining" });
+  assertAccepts(presentation, { ...base, prTalkPreset: "long-talk" });
+  for (const key of ["prIntroPreset", "prTalkPreset", "prQaPreset"]) {
+    assertRejects(presentation, { ...base, [key]: "" }, key);
+  }
+});
+
+test("presentation: prPhasesCalculated is an AgendaTiming — a phase with no time may leave out minutes, and fit and resolverNotes may be absent", () => {
+  assertAccepts(presentation, {
+    prId: "pr-1",
+    prTitle: "t",
+    prPhasesCalculated: { phases: { intro: { source: "no-time", load: "next" }, talk: { minutes: 30, source: "concrete" } } },
+  });
+});
+
 test("speaker: spId and spFullName required, '' allowed on the name only", () => {
   assertAccepts(speaker, { spId: "sp-1", spFullName: "" });
   assertRejects(speaker, { spId: "", spFullName: "x" }, "spId");
@@ -152,6 +171,55 @@ test("calculated timing: phases are intro / talk / qa and nothing else", () => {
   assertAccepts(presentationCalculatedTiming, timing({ intro: { minutes: 2, source: "concrete" }, qa: { minutes: 5, source: "fill" } }));
   assertRejects(presentationCalculatedTiming, timing({ discussion: { minutes: 2, source: "concrete" } }), "phases.discussion");
   assertRejects(presentationCalculatedTiming, { phases: {}, fit: { fit: "exact" } }, "resolverNotes");
+});
+
+test("agenda phase: source required; minutes required except on a no-time source; end carries start", () => {
+  assertAccepts(agendaPhase, { source: "no-time" });
+  assertAccepts(agendaPhase, { source: "normalized-no-time" });
+  assertAccepts(agendaPhase, { source: "no-time", minutes: 0 });
+  for (const source of ["concrete", "fill", "normalized-fill"]) {
+    assertRejects(agendaPhase, { source }, "minutes");
+    assertAccepts(agendaPhase, { source, minutes: 0 });
+  }
+  assertRejects(agendaPhase, { minutes: 5 }, "source");
+  assertRejects(agendaPhase, { minutes: -1, source: "concrete" }, "minutes");
+  assertRejects(agendaPhase, { source: "no-time", end: later }, "start");
+  assertAccepts(agendaPhase, { source: "no-time", start: ts, end: ts });
+  assertRejects(agendaPhase, { minutes: 1, source: "guessed" }, "source");
+});
+
+test("agenda phase: the phase body rides as on the calculated entry, and stays strict", () => {
+  assertAccepts(agendaPhase, calculatedPhaseSample());
+  assertAccepts(agendaPhase, { source: "no-time", cuesRef: "standard", timerHintsRef: "remaining", label: "" });
+  assertRejects(agendaPhase, { source: "no-time", cuesRef: "" }, "cuesRef");
+  assertRejects(agendaPhase, { source: "no-time", cues: [{ label: "warn", atDuration: 60 }] }, "");
+  assertRejects(agendaPhase, { source: "no-time", phasePresetRef: "p" }, "");
+});
+
+test("agenda timing: phases required, {} allowed; fit and resolverNotes optional; phases closed", () => {
+  assertAccepts(agendaTiming, { phases: {} });
+  assertAccepts(agendaTiming, { phases: { qa: { source: "no-time" } }, resolverNotes: [] });
+  assertAccepts(agendaTiming, { phases: {}, fit: { fit: "slack", slackMin: 2 } });
+  assertRejects(agendaTiming, {}, "phases");
+  assertRejects(agendaTiming, { phases: { discussion: { source: "no-time" } } }, "phases.discussion");
+  assertRejects(agendaTiming, { phases: {}, fit: { fit: "slack" } }, "fit.slackMin");
+});
+
+test("every calculated timing is an agenda timing", () => {
+  const timings = [
+    { phases: {}, fit: { fit: "exact" }, resolverNotes: [] },
+    { phases: { talk: calculatedPhaseSample() }, fit: { fit: "overflow", overMin: 3 }, resolverNotes: ["≥2 fill normalized"] },
+    {
+      phases: { intro: { minutes: 0, source: "no-time" }, talk: { minutes: 20, source: "fill" }, qa: { minutes: 0, source: "normalized-no-time" } },
+      fit: { fit: "exact" },
+      resolverNotes: [],
+    },
+  ];
+  for (const timing of timings) {
+    assertAccepts(presentationCalculatedTiming, timing);
+    assertAccepts(agendaTiming, timing);
+  }
+  assertRejects(presentationCalculatedTiming, { phases: { intro: { source: "no-time" } }, fit: { fit: "exact" }, resolverNotes: [] }, "phases.intro.minutes");
 });
 
 test("fit: a tagged record — slackMin rides 'slack', overMin rides 'overflow', neither rides 'exact'", () => {

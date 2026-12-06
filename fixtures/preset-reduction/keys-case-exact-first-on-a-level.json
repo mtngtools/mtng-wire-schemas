@@ -1,0 +1,47 @@
+{
+  "name": "keys-case-exact-first-on-a-level",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prTalkPreset": "short-talk"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "phasePresets": {
+          "talk": {
+            "Short-Talk": {
+              "label": "Capitalized"
+            },
+            "short-talk": {
+              "label": "Exact"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "keyCaseHandling": "IgnoreCase"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Exact"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

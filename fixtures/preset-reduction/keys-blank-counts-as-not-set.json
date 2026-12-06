@@ -1,0 +1,99 @@
+{
+  "name": "keys-blank-counts-as-not-set",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "cuesRef": " "
+        },
+        "qa": {
+          "minutes": 10,
+          "source": "fill"
+        }
+      }
+    },
+    "prPhasesPreset": " ",
+    "prTalkPreset": " "
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "all": "standard"
+          },
+          "cueSets": {
+            "talk": "talk-standard"
+          },
+          "hintSets": {
+            "qa": "qa-remaining"
+          }
+        },
+        "cueSets": {
+          "talk-standard": [
+            {
+              "label": "warn",
+              "at": 5
+            },
+            {
+              "label": "timesUp",
+              "at": 0
+            }
+          ]
+        },
+        "hintSets": {
+          "qa-remaining": [
+            {
+              "kind": "remaining"
+            }
+          ]
+        },
+        "phasePresets": {
+          "all": {
+            "standard": {
+              "qa": {
+                "label": "Standard qa",
+                "timerHintsRef": " "
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "phaseCues": [
+            {
+              "label": "warn",
+              "at": 5
+            },
+            {
+              "label": "timesUp",
+              "at": 0
+            }
+          ]
+        },
+        "qa": {
+          "minutes": 10,
+          "source": "fill",
+          "label": "Standard qa",
+          "timerHints": [
+            {
+              "kind": "remaining"
+            }
+          ]
+        }
+      }
+    },
+    "warnings": []
+  }
+}

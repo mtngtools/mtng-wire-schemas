@@ -3,8 +3,8 @@
 // validates each case's wire half against the presentation group's schema, asserts the reject
 // case is rejected, and holds every expected half to one reading of the fill rule with the
 // reference fill below. That fill is not a consumer and its reading is not the contract — the
-// files are; it exists so that a typo in one of the twenty-one expected halves fails here,
-// rather than shipping as the contract and failing both consumers' suites at once.
+// files are; it exists so that a typo in an expected half fails here, rather than shipping as the
+// contract and failing both consumers' suites at once.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
@@ -19,7 +19,9 @@ const cases = await Promise.all(
 
 /**
  * The fill rule, as Core.MeetingData README §The reliable view and the fill rule states it:
- * absent `prStart`/`prEnd` and calculated `start`/`end` become `0` and are named in `filled`;
+ * absent `prStart`/`prEnd` and calculated `start`/`end` become `0` and are named in `filled`, and
+ * so does an absent calculated `minutes` on a `no-time` or `normalized-no-time` phase; absent
+ * calculated `resolverNotes` becomes `[]` and is named, where an absent `fit` stays absent;
  * absent `prSpeakers` becomes `[]` and is named; `prModerators` + `prModeratorIds` fold into one
  * `prModerators` (objects pass through, an id matching a `prSpeakers` entry resolves to it, any
  * other passes as an id); `spOrder`/`spOrderKey` fold into one `spOrder`; present datetimes are
@@ -69,9 +71,17 @@ const referenceFill = (wire) => {
           filledEntry[key] = instant(entry[key]);
         }
       }
+      if (entry.minutes === undefined) {
+        filledEntry.minutes = 0;
+        filled.push(`prPhasesCalculated.phases.${phase}.minutes`);
+      }
       phases[phase] = filledEntry;
     }
     out.prPhasesCalculated = { ...prPhasesCalculated, phases };
+    if (prPhasesCalculated.resolverNotes === undefined) {
+      out.prPhasesCalculated.resolverNotes = [];
+      filled.push("prPhasesCalculated.resolverNotes");
+    }
   }
 
   out.filled = filled.sort();
@@ -95,6 +105,7 @@ test("the set covers every case the fill rule names", () => {
     "speaker-order-key",
     "speaker-order-neither",
     "calculated-window-absent",
+    "calculated-agenda-members-absent",
     "bags-present",
     "bags-absent",
     "group-absent",

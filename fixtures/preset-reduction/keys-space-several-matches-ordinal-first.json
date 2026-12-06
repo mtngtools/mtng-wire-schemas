@@ -1,0 +1,53 @@
+{
+  "name": "keys-space-several-matches-ordinal-first",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prTalkPreset": "short-talk"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "phasePresets": {
+          "talk": {
+            "short-talk ": {
+              "label": "Trailing space"
+            },
+            " short-talk": {
+              "label": "Leading space"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "keySpaceHandling": "Trim"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Leading space"
+        }
+      }
+    },
+    "warnings": [
+      {
+        "kind": "AmbiguousKeyMatch",
+        "phase": "talk",
+        "key": "short-talk"
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "name": "add-by-load-auto",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prPhasesPreset": "workshop"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "phasePresets": {
+          "all": {
+            "workshop": {
+              "intro": {
+                "load": "auto"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "phaseAddHandling": "SourceOrLoad"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "load": "auto"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

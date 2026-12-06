@@ -1,0 +1,79 @@
+{
+  "name": "skip-cue-hint-keys-unaffected",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prTalkPreset": "short-talk"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "talk": "standard-talk"
+          },
+          "cueSets": {
+            "talk": "talk-standard"
+          }
+        },
+        "cueSets": {
+          "talk-standard": [
+            {
+              "label": "warn",
+              "at": 5
+            },
+            {
+              "label": "timesUp",
+              "at": 0
+            }
+          ]
+        },
+        "phasePresets": {
+          "talk": {
+            "standard-talk": {
+              "phaseCues": [
+                {
+                  "label": "standard-talk-warn",
+                  "at": 5
+                }
+              ]
+            },
+            "short-talk": {
+              "label": "Short talk"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Short talk",
+          "phaseCues": [
+            {
+              "label": "warn",
+              "at": 5
+            },
+            {
+              "label": "timesUp",
+              "at": 0
+            }
+          ]
+        }
+      }
+    },
+    "warnings": []
+  }
+}

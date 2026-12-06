@@ -1,0 +1,51 @@
+{
+  "name": "add-by-load-clear",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    }
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "intro": "intro-clear"
+          }
+        },
+        "phasePresets": {
+          "intro": {
+            "intro-clear": {
+              "load": "clear"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "phaseAddHandling": "SourceOrLoad"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "load": "clear"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

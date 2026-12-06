@@ -1,0 +1,62 @@
+{
+  "name": "ladder-all-phases-ref-applies",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prPhasesPreset": "workshop"
+  },
+  "levels": [
+    {
+      "name": "meeting-data",
+      "library": {
+        "phasePresets": {
+          "all": {
+            "workshop": {
+              "talk": {
+                "phasePresetRef": "long-talk"
+              }
+            }
+          },
+          "talk": {
+            "long-talk": {
+              "label": "Long talk",
+              "timerHints": [
+                {
+                  "kind": "x-long-talk"
+                }
+              ]
+            },
+            "short-talk": {
+              "label": "Short talk",
+              "load": "auto"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Long talk",
+          "timerHints": [
+            {
+              "kind": "x-long-talk"
+            }
+          ]
+        }
+      }
+    },
+    "warnings": []
+  }
+}

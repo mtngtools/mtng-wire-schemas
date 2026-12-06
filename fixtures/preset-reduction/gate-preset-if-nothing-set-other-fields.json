@@ -1,0 +1,100 @@
+{
+  "name": "gate-preset-if-nothing-set-other-fields",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "load": "next"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "timerHintsRef": "talk-protect"
+        },
+        "qa": {
+          "minutes": 10,
+          "source": "fill",
+          "cuesRef": "qa-missing"
+        }
+      }
+    }
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "intro": "intro-default",
+            "talk": "talk-default",
+            "qa": "qa-default"
+          }
+        },
+        "hintSets": {
+          "talk-protect": [
+            {
+              "kind": "protectQA"
+            }
+          ]
+        },
+        "phasePresets": {
+          "intro": {
+            "intro-default": {
+              "label": "Default intro",
+              "load": "auto"
+            }
+          },
+          "talk": {
+            "talk-default": {
+              "label": "Default talk",
+              "load": "auto"
+            }
+          },
+          "qa": {
+            "qa-default": {
+              "label": "Default qa",
+              "load": "auto"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "presetDefaultHandling": "IfNothingSet"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "load": "next"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "timerHints": [
+            {
+              "kind": "protectQA"
+            }
+          ]
+        },
+        "qa": {
+          "minutes": 10,
+          "source": "fill",
+          "label": "Default qa",
+          "load": "auto"
+        }
+      }
+    },
+    "warnings": [
+      {
+        "kind": "RefNotFound",
+        "phase": "qa",
+        "key": "qa-missing"
+      }
+    ]
+  }
+}

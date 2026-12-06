@@ -1,0 +1,53 @@
+{
+  "name": "add-by-load-next",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    }
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "all": "standard"
+          }
+        },
+        "phasePresets": {
+          "all": {
+            "standard": {
+              "intro": {
+                "load": "next"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "phaseAddHandling": "SourceOrLoad"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "load": "next"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

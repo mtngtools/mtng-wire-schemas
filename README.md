@@ -37,9 +37,13 @@ mtng-wire-schemas/
   src/                       # Zod v4 source of truth (authored)
     index.ts                 #   the EXPORT allow-list: which messages TS consumers receive
     shared/                  #   VOCABULARIES more than one domain assembles from — see below
-      timing.ts              #     phaseCue, timerCue, timerHint, load, phaseKey, phaseBody
-      meeting-data.ts        #     the entities: presentation (with its Calculated tier), speaker
+      timing.ts              #     what a phase is: phaseCue, timerCue, timerHint, load, phaseKey,
+                             #     phaseBody
+      meeting-data.ts        #     the entities: presentation (with its Calculated tier, an
+                             #     agendaTiming), speaker
       presentation-context.ts#     the groups the messages carry: presentation, session, files
+    documents/               #   DOCUMENTS that belong to no bus domain — walked like messages
+      phases.ts              #     PhaseLibrary, PresetReductionInput, PhaseLevelNames
     messages/                #   THE CODEGEN INPUT: every PascalCase Zod export
                              #   under here is a message and gets a schema; a
                              #   piece is camelCase and gets none
@@ -51,8 +55,7 @@ mtng-wire-schemas/
       switcher/              #   the switcher Manager's set: three documents (the basic
                              #   state, the details, the tally), four commands and a
                              #   snapshot rpc per document
-      timer/                 #   the Timer manager's set: events, rpc, commands + shared pieces;
-                             #   documents.ts holds TimerPresets, the Timer:Presets document
+      timer/                 #   the Timer manager's set: events, rpc, commands + shared pieces
       window/                #   the window domain, whole: the slot-content trio, the
                              #   sugar verbs and named-state pair, the reports, the
                              #   config-carrying commands (set-window, patch-window,
@@ -60,11 +63,13 @@ mtng-wire-schemas/
                              #   document; config.ts holds the dialect they share
   schemas/                   # emitted JSON Schema (GENERATED — do not hand-edit)
     <message>.schema.json    #   one file per authored message or document
-  fixtures/                  # conformance corpora: { name, wire, expected } cases both
-    meeting-data/            #   consumers run — the wire -> reliable PresentationFull fill
-  scripts/generate.mjs       # the emitter: src/messages/ (Zod) -> schemas/ (JSON Schema)
+  fixtures/                  # conformance corpora: cases both consumers run
+    meeting-data/            #   { name, wire, expected } — the wire -> reliable PresentationFull fill
+    preset-reduction/        #   { name, input, levels, options?, expected } — preset reduction
+  scripts/generate.mjs       # the emitter: src/messages/ + src/documents/ (Zod) -> schemas/
   tests/                     # the suite: the presentation, room-computers, switcher and timer sets'
-                             #   .check()s, the fixtures, the emitted schemas as the mirror reads them — `npm test`
+                             #   and the phase documents' .check()s, the fixtures, the emitted
+                             #   schemas as the mirror reads them — `npm test`
   package.json               # Zod SoT + `generate` / `typecheck` / `test` / `check` scripts
 ```
 
@@ -73,14 +78,14 @@ mtng-wire-schemas/
 Every shape once belonged to exactly one domain and lived in that domain's `common.ts`. That is
 no longer true: `presentation.state-changed` carries the timer's cue and hint vocabulary inside
 the `presentation` group, `timer.state-changed` / `timer.cue-fired` carry the presentation
-domain's context back out, and the `TimerPresets` document is authored in the same vocabulary a
+domain's context back out, and the `PhaseLibrary` document is authored in the same vocabulary a
 producer puts on the wire (mtngtools/mtng-dotnet-mono#372, #378; ADR-0033).
 
 `src/shared/` is where a **vocabulary** more than one domain assembles from lives — a module at a
 time, not a shape at a time.
 
 - **The unit is the module, not the individual export.** `timing.ts` is the presentation-timing
-  vocabulary; `meeting-data.ts` is the entity vocabulary — the presentation and the speaker, as
+  vocabulary — what a phase is, a part of a session's agenda whether or not a timer runs; `meeting-data.ts` is the entity vocabulary — the presentation and the speaker, as
   upstream's `PresentationFull` and `SpeakerBase` in this wire's dialect, the `mt`/`rm`/`ss`/`pr`/`sp`
   family's home as the other entities arrive; `presentation-context.ts` assembles the groups the
   messages carry from them. A module earns its place here when the domains genuinely share it,
@@ -104,17 +109,24 @@ time, not a shape at a time.
 
 ### Documents — schemas that ride no exchange
 
-A **document** is a PascalCase Zod export under `src/messages/` that is not a message: it carries
-no envelope — no `type`, `domain`, `kind`, `ts` — because nothing routes it. The emitter walks it
-like a message (one schema file, one `.g.cs`, the same drift gate), and a consumer reads it from
-somewhere other than the bus: a configuration section, a file. `TimerPresets` in
-[`src/messages/timer/documents.ts`](src/messages/timer/documents.ts) is the first — the value
-under the `Timer:Presets` configuration key, the room's own level of the named-set and preset
-library, authored in the same vocabulary a producer puts on the wire so a host spells `label`,
-`phaseCues`, `timerHints`, `load`, `cuesRef` and `timerHintsRef` one way everywhere
-(mtng-dotnet-mono ADR-0033, `Core.TimerPresets` spec). `WindowDesiredStateChangedPresets` — the
-presets member of the window state document — was the precedent, hosted on a message; a document
-stands alone.
+A **document** is a PascalCase Zod export that is not a message: it carries no envelope — no
+`type`, `domain`, `kind`, `ts` — because nothing routes it. The emitter walks it like a message
+(one schema file, one `.g.cs`, the same drift gate), and a consumer reads it from somewhere other
+than the bus: a configuration section, a file, a host's own store.
+
+- **One that belongs to no bus domain lives under [`src/documents/`](src/documents/)**, which the
+  emitter reads beside `src/messages/`. [`phases.ts`](src/documents/phases.ts) holds the phase
+  documents (mtng-dotnet-mono#1405): `PhaseLibrary` — upstream's phase library, the one shape of a
+  library wherever one is kept, the value under mtng-dotnet-mono's `Timer:Presets` among them —
+  `PresetReductionInput`, what preset reduction takes from a presentation, and `PhaseLevelNames`,
+  the common names of a library's level. A phase is a part of a session's agenda, not the
+  timer's, so none of them lives under `timer/`.
+- **One that belongs to a bus domain stays with it** under `src/messages/<domain>/`, as the
+  switcher's documents do. `WindowDesiredStateChangedPresets` — the presets member of the window
+  state document — was the precedent, hosted on a message; a document stands alone.
+- **An open vocabulary is a top-level `z.enum`.** `PhaseLevelNames` names the common values, and
+  a level's name stays an open string wherever one is taken; mtng-dotnet-mono's wire-gen emits a
+  top-level enum document as a static class of `const string`s rather than a C# enum.
 
 Authored like a message in every other way — `.describe()`, `strictObject`, tagged records, the
 per-phase record rule below — and exported from the barrel on the same terms: a document reaches
@@ -128,7 +140,8 @@ calls a conformance corpus. This repo validates each case's `wire` half against 
 `npm run check`; each consumer runs the whole set at the pinned commit, and the side that drifts
 fails. [`fixtures/meeting-data/`](fixtures/meeting-data/) is the first set shipped: the wire →
 reliable `PresentationFull` fill (`Core.MeetingData` in .NET, `mtng-mono`'s helper in TS), and it
-fixes the conventions a later set follows.
+fixes the conventions a later set follows. [`fixtures/preset-reduction/`](fixtures/preset-reduction/)
+is preset reduction's (below).
 
 Every case is `{ "name", "wire", "expected" }`, `name` equal to the file's stem:
 
@@ -141,10 +154,27 @@ Every case is `{ "name", "wire", "expected" }`, `name` equal to the file's stem:
   (an id that matches a `prSpeakers` entry resolves to it, any other passes as an id),
   `spOrder`/`spOrderKey` folded into one `spOrder`, and the bags and tags passed through — plus
   **`filled`**: the sorted list of members the wire left absent, as dotted wire paths
-  (`prStart`, `prSpeakers`, `prPhasesCalculated.phases.talk.end`), each filled with its type's
-  honest empty (`0`, `[]`). `null` when `wire` is `null`; `{ "rejected": true }` for the one
+  (`prStart`, `prSpeakers`, `prPhasesCalculated.phases.talk.end`,
+  `prPhasesCalculated.phases.intro.minutes` on a phase with no time,
+  `prPhasesCalculated.resolverNotes`), each filled with its type's honest empty (`0`, `[]`); an
+  absent `fit` stays absent, having none. `null` when `wire` is `null`; `{ "rejected": true }` for the one
   case that asserts the wire refuses the input, so the mapping never sees it.
 - The consumer's `Filled` set spells its names exactly as `filled` does — byte for byte.
+
+`fixtures/preset-reduction/` holds preset reduction's cases (upstream §Preset reduction;
+mtng-dotnet-mono ADR-0045, #1409), each `{ "name", "input", "levels", "options"?, "expected" }`:
+
+- **`input`** is a `PresetReductionInput`; **`levels`** the libraries, highest first, each
+  `{ "name"?, "library" }` with `library` a `PhaseLibrary` and `name` an open string
+  (`PhaseLevelNames` spells the common ones); **`options`** upstream's options that differ from
+  their defaults, in upstream's spellings (`"phaseAddHandling": "SourceOrLoad"`).
+- **`expected`** is `{ "timing", "warnings" }` — the output `AgendaTiming` and the warnings, each
+  `{ "kind", "phase"?, "key" }` — or `{ "rejected": true }` where the schema refuses the input half.
+- This repo validates every input half against the schemas, asserts each rejected case is refused,
+  and holds every expected half to the guarantees any output keeps: an `AgendaTiming` with no ref
+  left, every input phase output with `minutes`, `source`, `start` and `end` as they came, every
+  added phase a bare `no-time` one, and `fit` and `resolverNotes` untouched. Which value each field
+  takes is for the two reducers to agree on — the files are the contract.
 
 ### Authoring rules
 
@@ -183,8 +213,8 @@ Every case is `{ "name", "wire", "expected" }`, `name` equal to the file's stem:
   object after its property: the literal form emits `…Intro`, `…Talk` and `…Qa` as three classes
   of one shape with three copies of every enum beneath them, plus orphan `…Anchor2`/`…Anchor3`
   enums where it dedupes the arrays' item class but not the item's enums — and where two per-phase
-  containers of different shapes sit in one document (`TimerPresets`' presets and named sets),
-  their `Intro`s merge silently. The record form emits one `IDictionary<string, T>` with one
+  containers of different shapes sit in one document (`PhaseLibrary`'s all-phases presets and its
+  default keys), their `Intro`s merge silently. The record form emits one `IDictionary<string, T>` with one
   titled value class. `phaseKey` in `src/shared/timing.ts` is the key and carries the evidence.
 - **A shape a `z.record()` reaches carries a `.meta({ title })`** — the corollary of the rule
   above: a record's value type has no property name, so without a title it is `Anonymous`, and
@@ -253,5 +283,27 @@ what executes and there is no compiled copy to fall out of date.
     dialect. Also new, not breaking: the `TimerPresets` document and `fixtures/meeting-data/`.
     Nothing is deployed, so the cost is signalling rather than compatibility (mtng-dotnet-mono
     ADR-0033; #733, #734, #735).
+  - **0.21.0 breaks the `TimerPresets` document: it is `PhaseLibrary` now**, in
+    `src/documents/phases.ts` (`phase-library.schema.json`), in upstream's phase-library shape.
+    Old to new:
+    - `phasePresets.<name>.<phase>` → `phasePresets.all.<name>.<phase>` — an all-phases preset.
+      New beside it: `phasePresets.intro` / `.talk` / `.qa`, phase presets keyed per phase; a
+      preset body's `source: "no-time"`; an all-phases entry's `phasePresetRef`.
+    - `cueSets.<phase>.sets.<key>` → `cueSets.<key>`, and `hintSets.<phase>.sets.<key>` →
+      `hintSets.<key>`: one flat namespace each, every set serving every phase.
+    - `cueSets.<phase>.default` → `defaultKeys.cueSets.<phase>`, and `hintSets.<phase>.default`
+      → `defaultKeys.hintSets.<phase>`. New beside them: `defaultKeys.phasePresets`, keyed
+      `all` / `intro` / `talk` / `qa`.
+    - **Flattening can make two keys one.** `"standard"` under talk's hint sets and `"standard"`
+      under qa's become one `hintSets.standard`: rename one before you move a document.
+
+    The `presentation` group's `prPhasesCalculated` is an `agendaTiming` (upstream's
+    `AgendaTiming`): `fit` and `resolverNotes` are optional, and `minutes` may be left out on a
+    `no-time` or `normalized-no-time` phase, where it reads as `0`. Every calculator output still
+    fits, so a sender changes nothing; the mirror's per-phase class takes the new title
+    (`…CalculatedPhase` → `…AgendaPhase`). The group gains `prIntroPreset`, `prTalkPreset` and
+    `prQaPreset`. Also new, not breaking: `PresetReductionInput`, `PhaseLevelNames` and
+    `fixtures/preset-reduction/`; `fixtures/meeting-data/` gains a case with `fit`, `resolverNotes`
+    and a no-time phase's `minutes` absent (mtng-dotnet-mono ADR-0045; #1405, #1409, #1422).
 - Cut a release: bump `package.json`, regenerate `schemas/`, commit, then
   `git tag vX.Y.Z && git push --tags`.

@@ -1,0 +1,57 @@
+{
+  "name": "calculated-agenda-members-absent",
+  "wire": {
+    "prId": "pr-engines",
+    "prTitle": "On the Analytical Engine",
+    "prStart": "2026-09-29T14:00:00Z",
+    "prEnd": "2026-09-29T14:30:00Z",
+    "prSpeakers": [],
+    "prPhasesCalculated": {
+      "phases": {
+        "intro": {
+          "label": "Welcome",
+          "load": "next",
+          "source": "no-time",
+          "start": "2026-09-29T14:00:00Z",
+          "end": "2026-09-29T14:00:00Z"
+        },
+        "talk": {
+          "source": "concrete",
+          "minutes": 30,
+          "start": "2026-09-29T14:00:00Z",
+          "end": "2026-09-29T14:30:00Z"
+        }
+      }
+    }
+  },
+  "expected": {
+    "prId": "pr-engines",
+    "prTitle": "On the Analytical Engine",
+    "prStart": 1790690400000,
+    "prEnd": 1790692200000,
+    "prSpeakers": [],
+    "prPhasesCalculated": {
+      "phases": {
+        "intro": {
+          "label": "Welcome",
+          "load": "next",
+          "source": "no-time",
+          "minutes": 0,
+          "start": 1790690400000,
+          "end": 1790690400000
+        },
+        "talk": {
+          "source": "concrete",
+          "minutes": 30,
+          "start": 1790690400000,
+          "end": 1790692200000
+        }
+      },
+      "resolverNotes": []
+    },
+    "filled": [
+      "prPhasesCalculated.phases.intro.minutes",
+      "prPhasesCalculated.resolverNotes"
+    ]
+  }
+}

@@ -175,10 +175,15 @@ test("the presentation carriers spell prId, carry the presentation group, and ha
     const group = schema.properties.presentation;
     assert.deepEqual(group.required, ["prId", "prTitle"], `${file}: the group requires prId and prTitle only`);
     assert.ok(!("prPhases" in group.properties), `${file}: raw prPhases never rides`);
-    const phases = group.properties.prPhasesCalculated.properties.phases;
+    const timing = group.properties.prPhasesCalculated;
+    const phases = timing.properties.phases;
     assert.deepEqual(phases.propertyNames.enum, ["intro", "talk", "qa"], `${file}: phases is keyed by the three phases`);
-    assert.equal(phases.additionalProperties.title, "CalculatedPhase", `${file}: the entry is titled for the mirror`);
-    assert.deepEqual(phases.additionalProperties.required, ["minutes", "source"]);
+    assert.equal(phases.additionalProperties.title, "AgendaPhase", `${file}: the entry is titled for the mirror`);
+    assert.deepEqual(phases.additionalProperties.required, ["source"], `${file}: minutes is the .check()'s, not the schema's`);
+    assert.deepEqual(timing.required, ["phases"], `${file}: fit and resolverNotes are optional`);
+    for (const key of ["prPhasesPreset", "prIntroPreset", "prTalkPreset", "prQaPreset"]) {
+      assert.equal(group.properties[key].minLength, 1, `${file}: the group carries ${key}, non-empty`);
+    }
     assert.equal(group.properties.prSpeakers.items.required.length, 2, `${file}: a speaker requires spId and spFullName`);
   }
 });
@@ -197,7 +202,7 @@ test("the group's descriptions reach the schema, once, on the shape", () => {
   assert.match(group.properties.prMetadata.description, /OPAQUE TO THE ROOM/);
   assert.match(group.properties.prSpeakers.items.description, /^A speaker — upstream's SpeakerBase/);
   const entry = group.properties.prPhasesCalculated.properties.phases.additionalProperties;
-  assert.match(entry.description, /^One phase at the Calculated tier/);
+  assert.match(entry.description, /^One phase as room data carries it/);
   assert.match(entry.properties.phaseCues.items.description, /still symbolic/);
   assert.equal(entry.properties.phaseCues.items.title, "PhaseCue");
 });

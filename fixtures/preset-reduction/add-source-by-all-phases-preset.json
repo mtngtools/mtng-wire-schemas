@@ -1,0 +1,47 @@
+{
+  "name": "add-source-by-all-phases-preset",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prPhasesPreset": "workshop"
+  },
+  "levels": [
+    {
+      "name": "meeting-data",
+      "library": {
+        "phasePresets": {
+          "all": {
+            "workshop": {
+              "intro": {
+                "source": "no-time",
+                "label": "Welcome"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "label": "Welcome"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

@@ -127,7 +127,22 @@
               "description": "Host-defined properties of the presentation, any shape, OPAQUE TO THE ROOM: nothing in the room reads, validates or acts on a key, and the consumer is the host's own display or integration code. Optional, and {} is allowed — absent says nothing, {} says explicitly empty. No prefix rule and no reserved keys inside: the pr/sp standard governs the schema's own members and stops here. Content wherever it is logged."
             },
             "prPhasesPreset": {
-              "description": "The key of a phases preset in the library — upstream's 'quick copy of everything', for speaker systems that can set one field. Resolved at phase load against the levels the room has, Timer:Presets among them; a dangling key falls through as if unset, with a resolverNotes line. Never affects durations.",
+              "description": "The key of an all-phases preset in a phase library's phasePresets.all — upstream's 'quick copy of everything', for speaker systems that can set one field. Resolved against the libraries whoever resolves it has, the room's levels among them; a key that finds nothing counts as not set. Never affects durations.",
+              "type": "string",
+              "minLength": 1
+            },
+            "prIntroPreset": {
+              "description": "The key of a intro phase preset in a phase library's phasePresets.intro. It beats, for the intro phase, the phase preset an all-phases preset names; phase presets never stack. Resolved against the libraries whoever resolves it has; a key that finds nothing counts as not set. Never affects durations.",
+              "type": "string",
+              "minLength": 1
+            },
+            "prTalkPreset": {
+              "description": "The key of a talk phase preset in a phase library's phasePresets.talk. It beats, for the talk phase, the phase preset an all-phases preset names; phase presets never stack. Resolved against the libraries whoever resolves it has; a key that finds nothing counts as not set. Never affects durations.",
+              "type": "string",
+              "minLength": 1
+            },
+            "prQaPreset": {
+              "description": "The key of a qa phase preset in a phase library's phasePresets.qa. It beats, for the qa phase, the phase preset an all-phases preset names; phase presets never stack. Resolved against the libraries whoever resolves it has; a key that finds nothing counts as not set. Never affects durations.",
               "type": "string",
               "minLength": 1
             },
@@ -170,7 +185,7 @@
                             "label": {
                               "type": "string",
                               "minLength": 1,
-                              "description": "Cue name, e.g. 'warn' or 'timesUp'. Free-form, and carried verbatim into the reduced cue the timer broadcasts. A label that begins with a cue family's name belongs to that family — 'warn2' is a 'warn'. Consumer-facing only: it plays no part in the timing calculation. (Upstream spells this field 'kind'.)"
+                              "description": "Cue name, e.g. 'warn' or 'timesUp'. Free-form, and carried verbatim into the reduced cue the timer broadcasts. A label that begins with a cue family's name belongs to that family — 'warn2' is a 'warn'. Consumer-facing only: it plays no part in the timing calculation."
                             },
                             "anchor": {
                               "description": "Which end of the phase 'at' is measured from; absent means 'end'. Load-bearing together with the sign of 'at', never inferred from it: 'end' fires before the end on a positive value and after it on a negative one, 'start' fires after the start on a positive value and before it on a negative one.",
@@ -265,23 +280,6 @@
                         "type": "string",
                         "minLength": 1
                       },
-                      "minutes": {
-                        "type": "number",
-                        "minimum": 0,
-                        "description": "The phase's CALCULATED duration in minutes, fractions allowed; 0 for a no-time phase or a starved fill. Required — the Calculated tier always has an answer. The Timer manager's allocation basis, and the denominator a percent floor or cap measures against; an authored, qualifying 'remaining' hint still wins the basis."
-                      },
-                      "start": {
-                        "description": "Where the phase sits in the block — its calculated start, ISO-8601 UTC. Equal to end for a zero-length phase. Optional: a producer without a schedule has no honest value to send.",
-                        "type": "string",
-                        "format": "date-time",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                      },
-                      "end": {
-                        "description": "The phase's calculated end, ISO-8601 UTC. end carries start — an end without a start says nothing.",
-                        "type": "string",
-                        "format": "date-time",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
-                      },
                       "source": {
                         "type": "string",
                         "enum": [
@@ -292,17 +290,33 @@
                           "normalized-no-time"
                         ],
                         "description": "How the duration came to be what it is: 'concrete' was authored, 'fill' absorbed the block time the concrete phases left, 'no-time' is off the committed clock, and the two 'normalized-*' arms record that the input asked for two or more fills and the resolver's priority fallback picked a winner. Closed — upstream's PhaseCalculatedTiming.source, verbatim."
+                      },
+                      "minutes": {
+                        "description": "The phase's CALCULATED duration in minutes, fractions allowed; 0 for a no-time phase or a starved fill. Required, except when source is 'no-time' or 'normalized-no-time': then it may be left out, and reads as 0. The Timer manager's allocation basis, and the denominator a percent floor or cap measures against; an authored, qualifying 'remaining' hint still wins the basis.",
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "start": {
+                        "description": "Where the phase sits in the block — its calculated start, ISO-8601 UTC. Equal to end for a zero-length phase. Optional: a producer without a schedule, or a phase preset reduction added, has no honest value to send.",
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                      },
+                      "end": {
+                        "description": "The phase's calculated end, ISO-8601 UTC. end carries start — an end without a start says nothing.",
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
                       }
                     },
                     "required": [
-                      "minutes",
                       "source"
                     ],
                     "additionalProperties": false,
-                    "title": "CalculatedPhase",
-                    "description": "One phase at the Calculated tier: the phase body (label, load, phaseCues, timerHints, cuesRef, timerHintsRef) with its durations resolved — minutes and source required, start and end optional with end carrying start. Cue and hint sources stay symbolic and refs stay refs; the Timer manager resolves and reduces at phase load."
+                    "title": "AgendaPhase",
+                    "description": "One phase as room data carries it: the phase body (label, load, phaseCues, timerHints, cuesRef, timerHintsRef) with its calculated timing — source required; minutes required except on a 'no-time' or 'normalized-no-time' phase, where absent reads as 0; start and end optional with end carrying start. Cue and hint sources stay symbolic and refs stay refs."
                   },
-                  "description": "The phases that exist, keyed intro / talk / qa, each at the Calculated tier. A phase the presentation does not have is absent; a phase that exists with no committed time is present with minutes 0. No other key is legal."
+                  "description": "The phases that exist, keyed intro / talk / qa. A phase the presentation does not have is absent; a phase that exists with no committed time is present, with source 'no-time' and minutes 0 or none. {} is allowed. No other key is legal."
                 },
                 "fit": {
                   "type": "object",
@@ -332,20 +346,18 @@
                   "description": "The block fit as a tagged record — upstream's PhaseFit union, flattened because oneOf does not survive the C# mirror: fit selects the arm, slackMin rides 'slack' and overMin rides 'overflow'."
                 },
                 "resolverNotes": {
+                  "description": "The resolver's data-quality diagnostics — '≥2 fill normalized' and the like. Not the cue schedule, and preset reduction never writes here. Optional, and may be empty.",
                   "type": "array",
                   "items": {
                     "type": "string"
-                  },
-                  "description": "The resolver's data-quality diagnostics — '≥2 fill normalized' and the like. Not the cue schedule. Required, and may be empty."
+                  }
                 }
               },
               "required": [
-                "phases",
-                "fit",
-                "resolverNotes"
+                "phases"
               ],
               "additionalProperties": false,
-              "description": "Upstream's PresentationCalculatedTiming: the calculated phases, how they fit the block, and the resolver's notes. Cached complex-resolver output, carried so the room can resolve refs and reduce without recomputing durations."
+              "description": "Upstream's AgendaTiming: the phases (keyed intro / talk / qa, each an AgendaPhase), and optionally fit and resolverNotes. What a presentation carries as prPhasesCalculated, and what preset reduction takes and gives back. Every calculator output is one."
             },
             "prSpeakers": {
               "type": "array",
@@ -513,7 +525,7 @@
             "prTitle"
           ],
           "additionalProperties": false,
-          "description": "The presentation — upstream's PresentationFull, field for field in the wire's dialect. On presentation.enter and presentation.state-changed it is the optional presentation group: never on phase 'none', and a producer may always send it whatever the room's dialect. Identity and display; the scheduled window (prEnd carries prStart); prSpeakers, and prModerators or prModeratorIds (one-of); prMetadata, a named bag opaque to the room; and the Calculated tier — prPhasesCalculated for every phase, refs intact, with prPhasesPreset. Raw prPhases never rides. Its prId equals the core's."
+          "description": "The presentation — upstream's PresentationFull, field for field in the wire's dialect. On presentation.enter and presentation.state-changed it is the optional presentation group: never on phase 'none', and a producer may always send it whatever the room's dialect. Identity and display; the scheduled window (prEnd carries prStart); prSpeakers, and prModerators or prModeratorIds (one-of); prMetadata, a named bag opaque to the room; and the Calculated tier — prPhasesCalculated, an AgendaTiming for every phase, refs intact, with prPhasesPreset and the per-phase keys prIntroPreset, prTalkPreset and prQaPreset. Raw prPhases never rides. Its prId equals the core's."
         },
         "session": {
           "type": "object",

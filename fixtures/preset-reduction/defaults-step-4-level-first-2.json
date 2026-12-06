@@ -1,0 +1,78 @@
+{
+  "name": "defaults-step-4-level-first-2",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    }
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "talk": "short-talk"
+          }
+        },
+        "phasePresets": {
+          "talk": {
+            "short-talk": {
+              "label": "Short talk"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "meeting-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "all": "workshop"
+          }
+        },
+        "phasePresets": {
+          "all": {
+            "workshop": {
+              "talk": {
+                "label": "Workshop",
+                "load": "auto-paused",
+                "phasePresetRef": "long-talk"
+              }
+            }
+          },
+          "talk": {
+            "long-talk": {
+              "label": "Long talk",
+              "load": "auto",
+              "timerHints": [
+                {
+                  "kind": "x-long-talk"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Short talk",
+          "load": "auto-paused"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

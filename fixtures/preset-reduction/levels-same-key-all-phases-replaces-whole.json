@@ -1,0 +1,73 @@
+{
+  "name": "levels-same-key-all-phases-replaces-whole",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        },
+        "qa": {
+          "minutes": 10,
+          "source": "fill"
+        }
+      }
+    },
+    "prPhasesPreset": "workshop"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "phasePresets": {
+          "all": {
+            "workshop": {
+              "talk": {
+                "label": "Session workshop"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "meeting-data",
+      "library": {
+        "phasePresets": {
+          "all": {
+            "workshop": {
+              "intro": {
+                "source": "no-time",
+                "label": "Welcome"
+              },
+              "talk": {
+                "label": "Meeting workshop",
+                "load": "auto"
+              },
+              "qa": {
+                "load": "auto-paused"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Session workshop"
+        },
+        "qa": {
+          "minutes": 10,
+          "source": "fill"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

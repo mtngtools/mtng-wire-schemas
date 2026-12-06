@@ -1,0 +1,84 @@
+{
+  "name": "keys-case-ignore-ascii",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prTalkPreset": "Short-Talk"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "hintSets": {
+            "talk": "TALK-PROTECT"
+          }
+        },
+        "cueSets": {
+          "talk-standard": [
+            {
+              "label": "warn",
+              "at": 5
+            },
+            {
+              "label": "timesUp",
+              "at": 0
+            }
+          ]
+        },
+        "hintSets": {
+          "talk-protect": [
+            {
+              "kind": "protectQA"
+            }
+          ]
+        },
+        "phasePresets": {
+          "talk": {
+            "short-talk": {
+              "label": "Short talk",
+              "cuesRef": "Talk-Standard"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "options": {
+    "keyCaseHandling": "IgnoreCase"
+  },
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Short talk",
+          "phaseCues": [
+            {
+              "label": "warn",
+              "at": 5
+            },
+            {
+              "label": "timesUp",
+              "at": 0
+            }
+          ],
+          "timerHints": [
+            {
+              "kind": "protectQA"
+            }
+          ]
+        }
+      }
+    },
+    "warnings": []
+  }
+}

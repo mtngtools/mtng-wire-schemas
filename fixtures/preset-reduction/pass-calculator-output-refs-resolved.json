@@ -1,0 +1,130 @@
+{
+  "name": "pass-calculator-output-refs-resolved",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "intro": {
+          "minutes": 0,
+          "source": "no-time",
+          "start": "2026-09-29T14:00:00Z",
+          "end": "2026-09-29T14:00:00Z",
+          "label": "Welcome",
+          "load": "next"
+        },
+        "talk": {
+          "minutes": 20,
+          "source": "concrete",
+          "start": "2026-09-29T14:00:00Z",
+          "end": "2026-09-29T14:20:00Z",
+          "label": "Talk",
+          "load": "auto",
+          "timerHints": [
+            {
+              "kind": "protectQA"
+            }
+          ],
+          "cuesRef": "talk-standard"
+        },
+        "qa": {
+          "minutes": 5,
+          "source": "fill",
+          "start": "2026-09-29T14:20:00Z",
+          "end": "2026-09-29T14:25:00Z",
+          "load": "auto-paused",
+          "timerHintsRef": "qa-remaining"
+        }
+      },
+      "fit": {
+        "fit": "slack",
+        "slackMin": 5
+      },
+      "resolverNotes": [
+        "fill starved to 5 minutes"
+      ]
+    }
+  },
+  "levels": [
+    {
+      "name": "room-config",
+      "library": {
+        "cueSets": {
+          "talk-standard": [
+            {
+              "label": "warn",
+              "at": 2
+            },
+            {
+              "label": "timesUp",
+              "at": 0
+            }
+          ]
+        },
+        "hintSets": {
+          "qa-remaining": [
+            {
+              "kind": "remaining"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "intro": {
+          "minutes": 0,
+          "source": "no-time",
+          "start": "2026-09-29T14:00:00Z",
+          "end": "2026-09-29T14:00:00Z",
+          "label": "Welcome",
+          "load": "next"
+        },
+        "talk": {
+          "minutes": 20,
+          "source": "concrete",
+          "start": "2026-09-29T14:00:00Z",
+          "end": "2026-09-29T14:20:00Z",
+          "label": "Talk",
+          "load": "auto",
+          "phaseCues": [
+            {
+              "label": "warn",
+              "at": 2
+            },
+            {
+              "label": "timesUp",
+              "at": 0
+            }
+          ],
+          "timerHints": [
+            {
+              "kind": "protectQA"
+            }
+          ]
+        },
+        "qa": {
+          "minutes": 5,
+          "source": "fill",
+          "start": "2026-09-29T14:20:00Z",
+          "end": "2026-09-29T14:25:00Z",
+          "load": "auto-paused",
+          "timerHints": [
+            {
+              "kind": "remaining"
+            }
+          ]
+        }
+      },
+      "fit": {
+        "fit": "slack",
+        "slackMin": 5
+      },
+      "resolverNotes": [
+        "fill starved to 5 minutes"
+      ]
+    },
+    "warnings": []
+  }
+}

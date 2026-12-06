@@ -1,0 +1,73 @@
+{
+  "name": "ladder-step-1-beats-presets",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 5,
+          "source": "concrete",
+          "phaseCues": [
+            {
+              "label": "input-warn",
+              "at": 5
+            }
+          ]
+        }
+      }
+    },
+    "prPhasesPreset": "lightning"
+  },
+  "levels": [
+    {
+      "name": "meeting-data",
+      "library": {
+        "phasePresets": {
+          "all": {
+            "lightning": {
+              "talk": {
+                "label": "Lightning",
+                "load": "auto",
+                "phaseCues": [
+                  {
+                    "label": "preset-warn",
+                    "at": 5
+                  }
+                ],
+                "timerHints": [
+                  {
+                    "kind": "x-preset"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 5,
+          "source": "concrete",
+          "phaseCues": [
+            {
+              "label": "input-warn",
+              "at": 5
+            }
+          ],
+          "label": "Lightning",
+          "load": "auto",
+          "timerHints": [
+            {
+              "kind": "x-preset"
+            }
+          ]
+        }
+      }
+    },
+    "warnings": []
+  }
+}

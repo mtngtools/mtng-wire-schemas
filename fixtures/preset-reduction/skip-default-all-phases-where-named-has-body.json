@@ -1,0 +1,75 @@
+{
+  "name": "skip-default-all-phases-where-named-has-body",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "intro": {
+          "source": "no-time"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        },
+        "qa": {
+          "minutes": 10,
+          "source": "fill"
+        }
+      }
+    },
+    "prPhasesPreset": "panel"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "all": "standard"
+          }
+        },
+        "phasePresets": {
+          "all": {
+            "standard": {
+              "intro": {
+                "label": "Standard intro"
+              },
+              "talk": {
+                "load": "auto"
+              },
+              "qa": {
+                "load": "auto-paused"
+              }
+            },
+            "panel": {
+              "talk": {
+                "label": "Panel talk"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "label": "Standard intro"
+        },
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Panel talk"
+        },
+        "qa": {
+          "minutes": 10,
+          "source": "fill",
+          "load": "auto-paused"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

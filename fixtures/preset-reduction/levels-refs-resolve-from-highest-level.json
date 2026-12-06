@@ -1,0 +1,69 @@
+{
+  "name": "levels-refs-resolve-from-highest-level",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prTalkPreset": "long-talk"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "cueSets": {
+          "talk-standard": [
+            {
+              "label": "session-warn",
+              "at": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "meeting-data",
+      "library": {
+        "cueSets": {
+          "talk-standard": [
+            {
+              "label": "meeting-warn",
+              "at": 5
+            }
+          ]
+        },
+        "phasePresets": {
+          "talk": {
+            "long-talk": {
+              "label": "Long talk",
+              "cuesRef": "talk-standard"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Long talk",
+          "phaseCues": [
+            {
+              "label": "session-warn",
+              "at": 3
+            }
+          ]
+        }
+      }
+    },
+    "warnings": []
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "name": "keys-dangling-ref-next-step-answers",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "cuesRef": "talk-standrad"
+        }
+      }
+    },
+    "prTalkPreset": "short-talk"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "phasePresets": {
+          "talk": {
+            "short-talk": {
+              "phaseCues": [
+                {
+                  "label": "short-talk-warn",
+                  "at": 5
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "phaseCues": [
+            {
+              "label": "short-talk-warn",
+              "at": 5
+            }
+          ]
+        }
+      }
+    },
+    "warnings": [
+      {
+        "kind": "RefNotFound",
+        "phase": "talk",
+        "key": "talk-standrad"
+      }
+    ]
+  }
+}

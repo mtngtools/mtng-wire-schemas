@@ -1,0 +1,59 @@
+{
+  "name": "skip-skipped-default-names-no-phase-preset",
+  "input": {
+    "prId": "pr-1",
+    "prPhasesCalculated": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete"
+        }
+      }
+    },
+    "prPhasesPreset": "panel"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "defaultKeys": {
+          "phasePresets": {
+            "all": "standard"
+          }
+        },
+        "phasePresets": {
+          "all": {
+            "standard": {
+              "talk": {
+                "phasePresetRef": "long-talk"
+              }
+            },
+            "panel": {
+              "talk": {
+                "label": "Panel talk"
+              }
+            }
+          },
+          "talk": {
+            "long-talk": {
+              "label": "Long talk",
+              "load": "auto"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "talk": {
+          "minutes": 30,
+          "source": "concrete",
+          "label": "Panel talk"
+        }
+      }
+    },
+    "warnings": []
+  }
+}
