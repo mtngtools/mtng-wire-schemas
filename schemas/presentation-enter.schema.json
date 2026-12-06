@@ -280,17 +280,6 @@
                         "type": "string",
                         "minLength": 1
                       },
-                      "source": {
-                        "type": "string",
-                        "enum": [
-                          "concrete",
-                          "fill",
-                          "no-time",
-                          "normalized-fill",
-                          "normalized-no-time"
-                        ],
-                        "description": "How the duration came to be what it is: 'concrete' was authored, 'fill' absorbed the block time the concrete phases left, 'no-time' is off the committed clock, and the two 'normalized-*' arms record that the input asked for two or more fills and the resolver's priority fallback picked a winner. Closed — upstream's PhaseCalculatedTiming.source, verbatim."
-                      },
                       "minutes": {
                         "description": "The phase's CALCULATED duration in minutes, fractions allowed; 0 for a no-time phase or a starved fill. Required, except when source is 'no-time' or 'normalized-no-time': then it may be left out, and reads as 0. The Timer manager's allocation basis, and the denominator a percent floor or cap measures against; an authored, qualifying 'remaining' hint still wins the basis.",
                         "type": "number",
@@ -307,6 +296,17 @@
                         "type": "string",
                         "format": "date-time",
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+                      },
+                      "source": {
+                        "type": "string",
+                        "enum": [
+                          "concrete",
+                          "fill",
+                          "no-time",
+                          "normalized-fill",
+                          "normalized-no-time"
+                        ],
+                        "description": "How the duration came to be what it is: 'concrete' was authored, 'fill' absorbed the block time the concrete phases left, 'no-time' is off the committed clock, and the two 'normalized-*' arms record that the input asked for two or more fills and the resolver's priority fallback picked a winner. Closed — upstream's PhaseCalculatedTiming.source, verbatim."
                       }
                     },
                     "required": [

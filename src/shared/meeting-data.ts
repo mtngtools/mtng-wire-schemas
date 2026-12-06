@@ -297,7 +297,6 @@ export const presentationCalculatedTiming = z
  */
 export const agendaPhase = phaseBody
   .extend({
-    source: phaseSource,
     minutes: z
       .number()
       .nonnegative()
@@ -326,6 +325,7 @@ export const agendaPhase = phaseBody
         "The phase's calculated end, ISO-8601 UTC. end carries start — an end without a start " +
           "says nothing.",
       ),
+    source: phaseSource,
   })
   .check((ctx) => {
     const { start, end, minutes, source } = ctx.value;
