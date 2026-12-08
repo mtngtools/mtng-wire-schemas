@@ -43,7 +43,8 @@ mtng-wire-schemas/
                              #     agendaTiming), speaker
       presentation-context.ts#     the groups the messages carry: presentation, session, files
     documents/               #   DOCUMENTS that belong to no bus domain — walked like messages
-      phases.ts              #     PhaseLibrary, PresetReductionInput, PhaseLevelNames
+      phases.ts              #     PhaseLibrary, PresetReductionInput, AgendaTiming,
+                             #     PhaseLevelNames
     messages/                #   THE CODEGEN INPUT: every PascalCase Zod export
                              #   under here is a message and gets a schema; a
                              #   piece is camelCase and gets none
@@ -117,10 +118,11 @@ than the bus: a configuration section, a file, a host's own store.
 - **One that belongs to no bus domain lives under [`src/documents/`](src/documents/)**, which the
   emitter reads beside `src/messages/`. [`phases.ts`](src/documents/phases.ts) holds the phase
   documents (mtng-dotnet-mono#1405): `PhaseLibrary` — upstream's phase library, the one shape of a
-  library wherever one is kept, the value under mtng-dotnet-mono's `Timer:Presets` among them —
-  `PresetReductionInput`, what preset reduction takes from a presentation, and `PhaseLevelNames`,
-  the common names of a library's level. A phase is a part of a session's agenda, not the
-  timer's, so none of them lives under `timer/`.
+  library wherever one is kept, the value under mtng-dotnet-mono's `MeetingData:Phases:Library`
+  among them — `PresetReductionInput`, what preset reduction takes from a presentation and how a
+  host stores a presentation's input, `AgendaTiming`, reduction's output and how a host stores a
+  reduction (mtng-dotnet-mono#1431), and `PhaseLevelNames`, the common names of a library's level.
+  A phase is a part of a session's agenda, not the timer's, so none of them lives under `timer/`.
 - **One that belongs to a bus domain stays with it** under `src/messages/<domain>/`, as the
   switcher's documents do. `WindowDesiredStateChangedPresets` — the presets member of the window
   state document — was the precedent, hosted on a message; a document stands alone.
@@ -164,7 +166,8 @@ Every case is `{ "name", "wire", "expected" }`, `name` equal to the file's stem:
 `fixtures/preset-reduction/` holds preset reduction's cases (upstream §Preset reduction;
 mtng-dotnet-mono ADR-0045, #1409), each `{ "name", "input", "levels", "options"?, "expected" }`:
 
-- **`input`** is a `PresetReductionInput`; **`levels`** the libraries, highest first, each
+- **`input`** is a `PresetReductionInput`, which may leave out `prId` and `prPhasesCalculated`
+  (with no timing, reduction starts from no phases); **`levels`** the libraries, highest first, each
   `{ "name"?, "library" }` with `library` a `PhaseLibrary` and `name` an open string
   (`PhaseLevelNames` spells the common ones); **`options`** upstream's options that differ from
   their defaults, in upstream's spellings (`"phaseAddHandling": "SourceOrLoad"`).
@@ -305,5 +308,19 @@ what executes and there is no compiled copy to fall out of date.
     `prQaPreset`. Also new, not breaking: `PresetReductionInput`, `PhaseLevelNames` and
     `fixtures/preset-reduction/`; `fixtures/meeting-data/` gains a case with `fit`, `resolverNotes`
     and a no-time phase's `minutes` absent (mtng-dotnet-mono ADR-0045; #1405, #1409, #1422).
+  - **0.22.0 is not breaking for documents: a document valid under 0.21.0 stays valid.**
+    `PresetReductionInput`'s `prId` is optional, still non-empty: reduction never reads it, so a
+    host may leave it out and label its reports with its own id (mtng-dotnet-mono#1438). Its
+    `prPhasesCalculated` is optional too: left out, reduction starts from no phases
+    (mtng-dotnet-mono#1431). Each carries the document's own description. In the generated C#,
+    `PresetReductionInput.PrId` becomes `string?`, and `PrPhasesCalculated` becomes nullable and
+    starts as `null` rather than an empty nest, so a missing one reads as `null`. New, not
+    breaking: the `AgendaTiming`
+    document (`agenda-timing.schema.json`), reduction's output and how a host stores a reduction,
+    and its generated classes (`AgendaTiming`, `AgendaTimingAgendaPhase`, `AgendaTimingFit`,
+    `AgendaTimingPhaseCues`, `AgendaTimingTimerHints` and their enums); and two
+    `fixtures/preset-reduction/` cases, `pass-no-pr-id-same-reduction` and
+    `add-from-absent-timing`. The descriptions that named `Timer:Presets` as the room's level name
+    `MeetingData:Phases:Library`, the key mtng-dotnet-mono reads it from (ADR-0045).
 - Cut a release: bump `package.json`, regenerate `schemas/`, commit, then
   `git tag vX.Y.Z && git push --tags`.

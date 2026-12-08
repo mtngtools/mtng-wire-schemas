@@ -340,8 +340,8 @@ export const phaseBody = z.strictObject({
     .optional()
     .describe(
       "The key of a named cue set in the library, used when phaseCues is absent. Resolved per " +
-        "phase against the levels the room has — session, meeting, Timer:Presets — and a " +
-        "dangling key falls through the ladder with a resolverNotes line, never an error.",
+        "phase against the levels the room has — session, meeting, MeetingData:Phases:Library — " +
+        "and a dangling key falls through the ladder with a resolverNotes line, never an error.",
     ),
   timerHintsRef: z
     .string()

@@ -1,0 +1,41 @@
+{
+  "name": "add-from-absent-timing",
+  "input": {
+    "prId": "pr-1",
+    "prIntroPreset": "intro-welcome",
+    "prTalkPreset": "long-talk"
+  },
+  "levels": [
+    {
+      "name": "session-data",
+      "library": {
+        "phasePresets": {
+          "intro": {
+            "intro-welcome": {
+              "source": "no-time",
+              "label": "Welcome",
+              "load": "next"
+            }
+          },
+          "talk": {
+            "long-talk": {
+              "label": "Long talk"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expected": {
+    "timing": {
+      "phases": {
+        "intro": {
+          "source": "no-time",
+          "label": "Welcome",
+          "load": "next"
+        }
+      }
+    },
+    "warnings": []
+  }
+}

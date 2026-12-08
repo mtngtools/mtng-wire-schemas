@@ -278,7 +278,7 @@
                         "description": "The phase's hint set, in authored order — later qualifying entries win over earlier ones for the same bound. Inline beats timerHintsRef when both are set."
                       },
                       "cuesRef": {
-                        "description": "The key of a named cue set in the library, used when phaseCues is absent. Resolved per phase against the levels the room has — session, meeting, Timer:Presets — and a dangling key falls through the ladder with a resolverNotes line, never an error.",
+                        "description": "The key of a named cue set in the library, used when phaseCues is absent. Resolved per phase against the levels the room has — session, meeting, MeetingData:Phases:Library — and a dangling key falls through the ladder with a resolverNotes line, never an error.",
                         "type": "string",
                         "minLength": 1
                       },

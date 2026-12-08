@@ -6,11 +6,12 @@
       "type": "object",
       "properties": {
         "prId": {
+          "description": "Opaque id of the presentation, matched byte-wise and never parsed. Optional: reduction never reads it, and nothing it returns carries it; it names the presentation for the caller's reports. To pass none, leave it out: '' is refused.",
           "type": "string",
-          "minLength": 1,
-          "description": "Opaque id of the presentation. MATCHED BYTE-WISE, NEVER PARSED: no structure is promised and equality is the only operation defined on it. On a message that carries this group it equals the prId on the message's core."
+          "minLength": 1
         },
         "prPhasesCalculated": {
+          "description": "The presentation's calculated phases, an AgendaTiming: the phases keyed intro / talk / qa, each an AgendaPhase, and optionally fit and resolverNotes. Reduction reads only calculated minutes and never calculates. Optional: left out, reduction starts from no phases, and only a preset step adds one.",
           "type": "object",
           "properties": {
             "phases": {
@@ -135,7 +136,7 @@
                     "description": "The phase's hint set, in authored order — later qualifying entries win over earlier ones for the same bound. Inline beats timerHintsRef when both are set."
                   },
                   "cuesRef": {
-                    "description": "The key of a named cue set in the library, used when phaseCues is absent. Resolved per phase against the levels the room has — session, meeting, Timer:Presets — and a dangling key falls through the ladder with a resolverNotes line, never an error.",
+                    "description": "The key of a named cue set in the library, used when phaseCues is absent. Resolved per phase against the levels the room has — session, meeting, MeetingData:Phases:Library — and a dangling key falls through the ladder with a resolverNotes line, never an error.",
                     "type": "string",
                     "minLength": 1
                   },
@@ -220,8 +221,7 @@
           "required": [
             "phases"
           ],
-          "additionalProperties": false,
-          "description": "Upstream's AgendaTiming: the phases (keyed intro / talk / qa, each an AgendaPhase), and optionally fit and resolverNotes. What a presentation carries as prPhasesCalculated, and what preset reduction takes and gives back. Every calculator output is one."
+          "additionalProperties": false
         },
         "prPhasesPreset": {
           "description": "The key of an all-phases preset in a phase library's phasePresets.all — upstream's 'quick copy of everything', for speaker systems that can set one field. Resolved against the libraries whoever resolves it has, the room's levels among them; a key that finds nothing counts as not set. Never affects durations.",
@@ -244,12 +244,8 @@
           "minLength": 1
         }
       },
-      "required": [
-        "prId",
-        "prPhasesCalculated"
-      ],
       "additionalProperties": false,
-      "description": "What preset reduction takes from a presentation: prId, prPhasesCalculated (an AgendaTiming, required) and the four preset keys, in the presentation group's own definitions. The libraries and options are passed beside it. A document, not a message."
+      "description": "What preset reduction takes from a presentation, and how a host stores a presentation's input: prId and prPhasesCalculated (an AgendaTiming), both optional, and the four preset keys, built from the presentation group's own definitions. The libraries and options are passed beside it. A document, not a message."
     }
   }
 }

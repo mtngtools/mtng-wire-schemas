@@ -3,7 +3,9 @@
 // validates each case's input half — the input against PresetReductionInput, every level's library
 // against PhaseLibrary — asserts each rejected case is refused, and holds every expected half to
 // the guarantees upstream's §Preset reduction states for any output. Which value each field takes
-// is the reducers' to agree on: the files are the contract.
+// is the reducers' to agree on: the files are the contract. An input may leave out prId and
+// prPhasesCalculated (mtngtools/mtng-dotnet-mono#1438, #1431): with no timing, reduction starts from
+// no phases.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
@@ -102,7 +104,8 @@ test("every expected half is { timing, warnings }, its timing an AgendaTiming", 
 
 test("expected: no key or ref remains, and every input phase is output with its timing as it came", () => {
   for (const c of reduced) {
-    const input = c.input.prPhasesCalculated;
+    // A timing left out is no phases: every output phase is then an added one.
+    const input = c.input.prPhasesCalculated ?? { phases: {} };
     const output = c.expected.timing;
 
     for (const [phase, entry] of Object.entries(output.phases)) {
@@ -144,4 +147,31 @@ test("expected: every warning is { kind, phase?, key }, in upstream's kinds", ()
       }
     }
   }
+});
+
+const byName = (name) => {
+  const found = cases.find((c) => c.name === name);
+  assert.ok(found, `fixtures/preset-reduction/${name}.json exists`);
+
+  return found;
+};
+
+test("pass-no-pr-id-same-reduction is warn-once-per-kind-phase-and-key with no prId, expecting the same output", () => {
+  const without = byName("pass-no-pr-id-same-reduction");
+  const withId = byName("warn-once-per-kind-phase-and-key");
+  const { prId, ...rest } = withId.input;
+
+  assert.equal(typeof prId, "string", "the source case passes a prId");
+  assert.ok(!("prId" in without.input), "the case passes no prId");
+  assert.deepEqual(without.input, rest, "the inputs differ only by prId");
+  assert.deepEqual(without.levels, withId.levels);
+  assert.deepEqual(without.options, withId.options);
+  assert.deepEqual(without.expected, withId.expected, "reduction is the same without it");
+});
+
+test("add-from-absent-timing carries preset keys and no timing", () => {
+  const c = byName("add-from-absent-timing");
+
+  assert.ok(!("prPhasesCalculated" in c.input), "the case leaves the timing out");
+  assert.ok(Object.keys(c.input).some((key) => key.endsWith("Preset")), "the case carries preset keys");
 });

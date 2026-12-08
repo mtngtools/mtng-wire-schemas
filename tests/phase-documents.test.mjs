@@ -1,8 +1,9 @@
-// The phase documents — PhaseLibrary, PresetReductionInput and PhaseLevelNames — and how they reach
-// the mirror (mtng-dotnet-mono ADR-0045; mtngtools/mtng-dotnet-mono#1405, #1422).
+// The phase documents — PhaseLibrary, PresetReductionInput, AgendaTiming and PhaseLevelNames — and
+// how they reach the mirror (mtng-dotnet-mono ADR-0045; mtngtools/mtng-dotnet-mono#1405, #1422,
+// #1431, #1438).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PhaseLevelNames, PhaseLibrary, PresetReductionInput } from "../src/documents/phases.ts";
+import { AgendaTiming, PhaseLevelNames, PhaseLibrary, PresetReductionInput } from "../src/documents/phases.ts";
 import { agendaTiming, presentation } from "../src/shared/meeting-data.ts";
 import { assertAccepts, assertRejects, definitionOf, readSchemas, walk } from "./support.mjs";
 
@@ -112,12 +113,22 @@ const input = () => ({
   prQaPreset: "qa-remaining",
 });
 
-test("PresetReductionInput: prId and prPhasesCalculated are required; the four keys are optional", () => {
+test("PresetReductionInput: every member is optional — prId, prPhasesCalculated and the four keys", () => {
   assertAccepts(PresetReductionInput, input());
   const { prPhasesPreset, prIntroPreset, prTalkPreset, prQaPreset, ...bare } = input();
   assertAccepts(PresetReductionInput, bare);
-  assertRejects(PresetReductionInput, { prId: "pr-1" }, "prPhasesCalculated");
-  assertRejects(PresetReductionInput, { prPhasesCalculated: { phases: {} } }, "prId");
+  const { prId, ...noId } = input();
+  assertAccepts(PresetReductionInput, noId);
+  const { prPhasesCalculated, ...noTiming } = input();
+  assertAccepts(PresetReductionInput, noTiming);
+  assertAccepts(PresetReductionInput, { prTalkPreset: "long-talk" });
+  assertAccepts(PresetReductionInput, {});
+});
+
+test("PresetReductionInput: a timing that is there is an AgendaTiming — phases required, null refused", () => {
+  assertRejects(PresetReductionInput, { prId: "pr-1", prPhasesCalculated: {} }, "prPhasesCalculated.phases");
+  assertRejects(PresetReductionInput, { prId: "pr-1", prPhasesCalculated: null }, "prPhasesCalculated");
+  assertRejects(PresetReductionInput, { prId: null, prPhasesCalculated: { phases: {} } }, "prId");
 });
 
 test("PresetReductionInput: every key is non-empty", () => {
@@ -134,16 +145,48 @@ test("PresetReductionInput: no block, no library, no options — and strict", ()
 
 test("PresetReductionInput: built from the presentation group's own member definitions", () => {
   const { shape } = PresetReductionInput;
-  for (const member of ["prId", "prPhasesPreset", "prIntroPreset", "prTalkPreset", "prQaPreset"]) {
+  for (const member of ["prPhasesPreset", "prIntroPreset", "prTalkPreset", "prQaPreset"]) {
     assert.equal(shape[member], presentation.shape[member], `${member} is the group's own definition`);
   }
-  assert.equal(shape.prPhasesCalculated, agendaTiming, "prPhasesCalculated is the group's AgendaTiming, required");
+  assert.equal(shape.prId.unwrap(), presentation.shape.prId, "prId is the group's own definition, optional");
+  assert.equal(shape.prPhasesCalculated.unwrap(), agendaTiming, "prPhasesCalculated is the group's AgendaTiming, optional");
   assert.equal(presentation.shape.prPhasesCalculated.unwrap(), agendaTiming);
 });
 
 test("PresetReductionInput: a no-time phase may leave out minutes; any other source may not", () => {
   assertAccepts(PresetReductionInput, { prId: "pr-1", prPhasesCalculated: { phases: { qa: { source: "normalized-no-time" } } } });
   assertRejects(PresetReductionInput, { prId: "pr-1", prPhasesCalculated: { phases: { qa: { source: "fill" } } } }, "prPhasesCalculated.phases.qa.minutes");
+});
+
+const reduced = () => ({
+  phases: {
+    intro: { source: "no-time", label: "Welcome", load: "next" },
+    talk: { minutes: 30, source: "concrete", phaseCues: [{ label: "warn", at: 5 }], timerHints: [{ kind: "protectQA" }] },
+  },
+  fit: { fit: "slack", slackMin: 10 },
+  resolverNotes: [],
+});
+
+test("AgendaTiming: the shared agendaTiming as a document", () => {
+  assert.equal(AgendaTiming.shape, agendaTiming.shape, "the document is the shared shape, described as a document");
+  assertAccepts(AgendaTiming, reduced());
+  assertAccepts(AgendaTiming, { phases: {} });
+});
+
+test("AgendaTiming: one timing shape — the refs a stored reduction leaves out are allowed", () => {
+  assertAccepts(AgendaTiming, { phases: { talk: { minutes: 30, source: "concrete", cuesRef: "standard", timerHintsRef: "tight" } } });
+  assertRejects(AgendaTiming, { phases: { talk: { minutes: 30, source: "concrete", cuesRef: "" } } }, "phases.talk.cuesRef");
+});
+
+test("AgendaTiming: phases required, the phase keys closed, the phase's checks kept, and strict", () => {
+  assertRejects(AgendaTiming, {}, "phases");
+  assertRejects(AgendaTiming, { phases: { keynote: { minutes: 1, source: "concrete" } } }, "phases.keynote");
+  assertRejects(AgendaTiming, { phases: { talk: { source: "fill" } } }, "phases.talk.minutes");
+  assertRejects(AgendaTiming, { phases: {}, prTalkPreset: "long-talk" }, "");
+});
+
+test("AgendaTiming: the document is not a message — an envelope is a typo", () => {
+  assertRejects(AgendaTiming, { phases: {}, type: "timing", domain: "timer", kind: "document", ts: "2026-09-29T14:00:00Z" }, "");
 });
 
 test("PhaseLevelNames: the seven common names", () => {
@@ -209,11 +252,38 @@ test("the emitted PresetReductionInput stands alone, closed, carrying the titled
   const { name, schema } = definitionOf(schemas.get("preset-reduction-input.schema.json"));
   assert.equal(name, "PresetReductionInput");
   assert.deepEqual(Object.keys(schema.properties), ["prId", "prPhasesCalculated", "prPhasesPreset", "prIntroPreset", "prTalkPreset", "prQaPreset"]);
-  assert.deepEqual(schema.required, ["prId", "prPhasesCalculated"]);
+  assert.equal(schema.required, undefined, "every member is optional");
   assertClosed("preset-reduction-input.schema.json", schema);
   const phases = schema.properties.prPhasesCalculated.properties.phases;
   assert.equal(phases.additionalProperties.title, "AgendaPhase");
   assert.deepEqual(phases.additionalProperties.required, ["source"]);
+});
+
+test("the emitted PresetReductionInput describes prId and prPhasesCalculated as a document's, and keeps prId non-empty", () => {
+  const { schema } = definitionOf(schemas.get("preset-reduction-input.schema.json"));
+  const group = definitionOf(schemas.get("presentation-enter.schema.json")).schema.properties.presentation.properties;
+  const { prId, prPhasesCalculated } = schema.properties;
+
+  assert.equal(prId.type, "string");
+  assert.equal(prId.minLength, 1, "an empty prId is still refused");
+  assert.match(prId.description, /Optional: reduction never reads it/);
+  assert.notEqual(prId.description, group.prId.description, "not the group's message wording");
+  assert.match(prPhasesCalculated.description, /Optional: left out, reduction starts from no phases/);
+  assert.deepEqual(prPhasesCalculated.required, ["phases"]);
+});
+
+test("the emitted AgendaTiming stands alone, closed, carrying the titled AgendaPhase, described as a stored reduction", () => {
+  const { name, schema } = definitionOf(schemas.get("agenda-timing.schema.json"));
+  assert.equal(name, "AgendaTiming");
+  assert.deepEqual(Object.keys(schema.properties), ["phases", "fit", "resolverNotes"]);
+  assert.deepEqual(schema.required, ["phases"]);
+  assertClosed("agenda-timing.schema.json", schema);
+  assert.match(schema.description, /reduction's output, and how a host stores a reduction/);
+  const phases = schema.properties.phases;
+  assert.deepEqual(phases.propertyNames.enum, ["intro", "talk", "qa"]);
+  assert.equal(phases.additionalProperties.title, "AgendaPhase");
+  assert.deepEqual(phases.additionalProperties.required, ["source"]);
+  assert.ok("cuesRef" in phases.additionalProperties.properties && "timerHintsRef" in phases.additionalProperties.properties);
 });
 
 test("the emitted PhaseLevelNames is one top-level string enum — the shape wire-gen emits as constants", () => {

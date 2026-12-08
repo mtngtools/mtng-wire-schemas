@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { presentation } from "../shared/meeting-data.ts";
+import { agendaTiming, presentation } from "../shared/meeting-data.ts";
 import { phaseBody, phaseCue, phaseKey, timerHint } from "../shared/timing.ts";
 
 /**
@@ -9,9 +9,11 @@ import { phaseBody, phaseCue, phaseKey, timerHint } from "../shared/timing.ts";
  * `.g.cs`, the same drift gate. It carries no envelope — no `type`, `domain`, `kind`, `ts` —
  * because nothing routes it. A host keeps a {@link PhaseLibrary} wherever it keeps libraries (on
  * a meeting, a session or a room, in a configuration section, in a file), and a consumer reads it
- * from there: mtng-dotnet-mono's `Timer:Presets` port reads one through `Core.Configuration`'s
- * `ConfigurationJson.Read<T>(section, WireJson.Options)` (mtng-dotnet-mono ADR-0045; Core.Wire spec
- * §Documents and fixtures ride the same pipeline).
+ * from there: mtng-dotnet-mono's `MeetingData:Phases:Library` port reads one through
+ * `Core.Configuration`'s `ConfigurationJson.Read<T>(section, WireJson.Options)` (mtng-dotnet-mono
+ * ADR-0045; Core.Wire spec §Documents and fixtures ride the same pipeline). A host stores a
+ * presentation's input as a {@link PresetReductionInput} and a reduction as an
+ * {@link AgendaTiming}.
  *
  * These live under `src/documents/` rather than beside a domain's messages because a phase is a
  * part of a session's agenda, whether or not a timer runs: nothing here is the timer's, the
@@ -84,7 +86,7 @@ const phasePresetKind = z.enum(["all", "intro", "talk", "qa"]);
  * `PhaseLibrary` — upstream's phase library: reusable phase presets, cue sets and hint sets, and
  * the default keys naming which apply where nothing more specific does. The one shape of a library
  * wherever one is kept — `mtPhaseLibrary`, `ssPhaseLibrary`, `rmPhaseLibrary` upstream, the value
- * under mtng-dotnet-mono's `Timer:Presets`, a host's own store.
+ * under mtng-dotnet-mono's `MeetingData:Phases:Library`, a host's own store.
  *
  * **One vocabulary for a host.** A preset body spells `label`, `load`, `phaseCues`, `timerHints`,
  * `cuesRef` and `timerHintsRef` as a calculated phase does on the wire, because both are
@@ -210,11 +212,21 @@ const { prId, prPhasesCalculated, prPhasesPreset, prIntroPreset, prTalkPreset, p
 
 /**
  * `PresetReductionInput` — what preset reduction takes from a presentation: upstream's
- * `PresetReductionInput`.
+ * `PresetReductionInput`, and how a host stores a presentation's input.
  *
- * Built from the `presentation` group's own member definitions, so the two cannot drift. Its
- * `prPhasesCalculated` is required: reduction reads only calculated minutes, and never calculates.
- * There is no `prStart` or `prEnd`, because the reducer never reads the block.
+ * Built from the `presentation` group's own member definitions, so the two cannot drift. Two of
+ * them carry the document's own `.describe()`, because the group's text speaks of a message and
+ * this is a document:
+ *
+ * - `prId` is optional, still non-empty: reduction never reads it, and nothing it returns carries
+ *   it. A host whose presentation has an id of its own may leave it out and label its reports with
+ *   its own (mtngtools/mtng-dotnet-mono#1438).
+ * - `prPhasesCalculated` is optional, as on the group. Left out, reduction starts from no phases, so
+ *   only a preset step adds one (mtngtools/mtng-dotnet-mono#1431). Reduction reads only calculated
+ *   minutes, and never calculates.
+ *
+ * There is no `prStart` or `prEnd`, because the reducer never reads the block. What reduction puts
+ * out is an {@link AgendaTiming}, never an input: there is no key left to carry.
  *
  * **The levels and options stay outside it.** The C# mirror gives every document its own copy of
  * each nested class, so a library embedded here would be a second set of classes and a stored
@@ -223,20 +235,51 @@ const { prId, prPhasesCalculated, prPhasesPreset, prIntroPreset, prTalkPreset, p
  */
 export const PresetReductionInput = z
   .strictObject({
-    prId,
-    prPhasesCalculated: prPhasesCalculated.unwrap(),
+    prId: prId
+      .optional()
+      .describe(
+        "Opaque id of the presentation, matched byte-wise and never parsed. Optional: reduction " +
+          "never reads it, and nothing it returns carries it; it names the presentation for the " +
+          "caller's reports. To pass none, leave it out: '' is refused.",
+      ),
+    prPhasesCalculated: prPhasesCalculated.describe(
+      "The presentation's calculated phases, an AgendaTiming: the phases keyed intro / talk / qa, " +
+        "each an AgendaPhase, and optionally fit and resolverNotes. Reduction reads only " +
+        "calculated minutes and never calculates. Optional: left out, reduction starts from no " +
+        "phases, and only a preset step adds one.",
+    ),
     prPhasesPreset,
     prIntroPreset,
     prTalkPreset,
     prQaPreset,
   })
   .describe(
-    "What preset reduction takes from a presentation: prId, prPhasesCalculated (an AgendaTiming, " +
-      "required) and the four preset keys, in the presentation group's own definitions. The " +
-      "libraries and options are passed beside it. A document, not a message.",
+    "What preset reduction takes from a presentation, and how a host stores a presentation's " +
+      "input: prId and prPhasesCalculated (an AgendaTiming), both optional, and the four preset " +
+      "keys, built from the presentation group's own definitions. The libraries and options are " +
+      "passed beside it. A document, not a message.",
   );
 
 export type PresetReductionInput = z.infer<typeof PresetReductionInput>;
+
+/**
+ * `AgendaTiming` — reduction's output, and how a host stores a reduction: upstream's
+ * `AgendaTiming`, the shared {@link agendaTiming} as a document of its own.
+ *
+ * What reduction puts out has no keys and no refs, so it is never stored under an input's name
+ * (mtngtools/mtng-dotnet-mono#1431). It stays the one timing shape: the schema allows `cuesRef`
+ * and `timerHintsRef`, because a reduced phase and a ref-bearing one are one wire shape
+ * (mtng-dotnet-mono ADR-0033), and a stored reduction carries neither.
+ */
+export const AgendaTiming = agendaTiming.describe(
+  "Upstream's AgendaTiming as a document: reduction's output, and how a host stores a reduction. " +
+    "The phases (keyed intro / talk / qa, each an AgendaPhase), and optionally fit and " +
+    "resolverNotes. A stored reduction carries no cuesRef or timerHintsRef: the schema allows " +
+    "them, because a reduced phase and a ref-bearing one are one wire shape. A document, not a " +
+    "message.",
+);
+
+export type AgendaTiming = z.infer<typeof AgendaTiming>;
 
 /**
  * `PhaseLevelNames` — the common names a host gives a level when it passes a library to the
